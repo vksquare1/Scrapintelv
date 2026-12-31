@@ -39,7 +39,7 @@ For frontend work, run `npm start` and `npm run dev` side by side and use http:/
 | Backup and restore | Done; started by hand |
 
 ## Public demo
-`vercel.json` publishes the website on Vercel, and `render.yaml` runs the backend on Render's free plan with `SCRAPINTEL_ENV=demo`: made-up data only, registration and password changes closed, the outbox for administrators only. Everything entered is lost when the service sleeps. The two passwords are in Render under Environment. Once the Render address is known, `vercel.json` needs a rewrite that forwards `/api` to it.
+`vercel.json` publishes the website on Vercel, and `render.yaml` runs the backend on Render's free plan with `SCRAPINTEL_ENV=demo`: made-up data only, registration and password changes closed, the outbox for administrators only. Everything entered is lost when the service sleeps. The two passwords are in Render under Environment. Vercel forwards `/api` to Render, set in `vercel.json`.
 
 ## Layout
 - `backend/app/`: FastAPI application. `accounts.py` holds the account rules, `listings.py` the lot rules, `bookings.py` the inspection rules, `payments.py` the simulated payments, `catalogue.py` metals, fees and rates, `report_pdf.py` the PDF, `photos.py` the upload handling, `routers/` the endpoints, `models.py` the tables.

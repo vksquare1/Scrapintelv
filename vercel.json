@@ -3,6 +3,7 @@
   "buildCommand": "npm run build && cp assets/* react-dist/assets/",
   "outputDirectory": "react-dist",
   "rewrites": [
+    { "source": "/api/:path*", "destination": "https://scrapintel-demo.onrender.com/api/:path*" },
     { "source": "/react/:path*", "destination": "/:path*" },
     { "source": "/((?!api/|assets/|react/).*)", "destination": "/index.html" }
   ]
