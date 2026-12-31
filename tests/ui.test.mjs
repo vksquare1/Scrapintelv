@@ -1,8 +1,13 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import vm from 'node:vm';import {execFileSync} from 'node:child_process';
-test('portable HTML executes and renders all site/role pages in EN/DE/HI with stub DOM',()=>{
- execFileSync(process.execPath,['scripts-build.mjs'],{cwd:new URL('../',import.meta.url),stdio:'ignore'});const html=readFileSync(new URL('../dist/scrapintel_v15.html',import.meta.url),'utf8');const js=html.match(/<script type="module">([\s\S]*)<\/script>/)[1];const listeners={};const nodes=Object.fromEntries(['#root','#notice','#dialog'].map(k=>[k,{innerHTML:'',textContent:'',open:false,addEventListener(n,f){listeners[k+':'+n]=f},close(){this.open=false},showModal(){this.open=true},querySelector(){return null}}]));const storage=new Map();const context={window:{},location:{protocol:'file:'},document:{querySelector:k=>nodes[k],documentElement:{dataset:{}}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},structuredClone,crypto,Intl,Date,JSON,TextEncoder,Blob,setTimeout:()=>0,clearTimeout(){},console};vm.createContext(context);
- vm.runInContext(js+'\n;globalThis.auditUI={renderAll(){let count=0;for(const lang of ["en","de","hi"]){prefs.lang=lang;inApp=false;for(const k of siteTabs){screen=k;render();if(!root.innerHTML.includes(esc(t(k))))throw Error(k+" missing");count++}inApp=true;for(const u of ACCOUNTS.filter(x=>["buyer-a","seller-a","inspector-a","admin"].includes(x.id))){uid=u.id;state=view(mem,uid);for(const k of roles[u.role]){section=k;render();if(!root.innerHTML.includes(esc(t(k))))throw Error(k+" missing");count++}}}return count},checkRootSubmit(){return typeof root.addEventListener==="function"},checkEscape(){return esc("<b>test</b>")}};',context);
- assert(context.auditUI.renderAll()>100);
- const restored=vm.runInContext(`prefs.lang='en';inApp=false;screen='home';render();const homeMarkup=root.innerHTML;inApp=true;uid='buyer-a';state=view(mem,uid);section='overview';render();const dashboardMarkup=root.innerHTML;registration('seller');const sellerPreset=dialog.innerHTML.includes('value="seller" selected');dialog.close();globalSettings();({home:['hero-inner','heroimg','trustgrid','metal-mini','split','footer-grid','data-value="buyer"','data-value="seller"'].every(x=>homeMarkup.includes(x)),dashboard:['rolebox','navgroup','stats','checklist','India sourcing desk','data-identity'].every(x=>dashboardMarkup.includes(x)),sellerPreset,settings:dialog.innerHTML.includes('data-setting="lang"')&&dialog.innerHTML.includes('data-setting="currency"')&&dialog.innerHTML.includes('data-setting="theme"')})`,context);
- assert.equal(restored.home,true);assert.equal(restored.dashboard,true);assert.equal(restored.sellerPreset,true);assert.equal(restored.settings,true);assert.equal(context.auditUI.checkEscape(),'&lt;b&gt;test&lt;/b&gt;');assert.equal(typeof listeners['#root:submit'],'function');assert.equal(typeof listeners['#dialog:submit'],'function');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {existsSync,readFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+
+test('React build produces a server-ready SPA bundle',()=>{
+ execFileSync(process.execPath,['node_modules/vite/bin/vite.js','build','--config','web-react/vite.config.js'],{cwd:new URL('../',import.meta.url),stdio:'ignore'});
+ const html=readFileSync(new URL('../react-dist/index.html',import.meta.url),'utf8');
+ assert(html.includes('<div id="root"></div>'));
+ assert.match(html,/\/react\/assets\/.+\.js/);
+ assert.match(html,/\/react\/assets\/.+\.css/);
+ assert(existsSync(new URL('../react-dist/index.html',import.meta.url)));
 });

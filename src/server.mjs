@@ -39,9 +39,12 @@ export function createServer({path=':memory:',mode=process.env.APP_MODE||'fixtur
     deny(404,'notFound');
    }
    if(method!=='GET')deny(405,'forbidden');
-   let f=p==='/'||p==='/app'?'web/index.html':p==='/domain.mjs'?'src/domain.mjs':/^\/(app\.mjs|i18n\.mjs|export\.mjs|style\.css)$/.test(p)?'web'+p:/^\/assets\/asset-\d\d\.(jpg|mp4)$/.test(p)?p.slice(1):null;
+   const reactIndex=resolve(root,'react-dist/index.html');
+   let f=p==='/'||p==='/app'||p==='/react'||p==='/react/'?'react-dist/index.html':
+    p.startsWith('/react/')?p.slice(1):
+    /^\/assets\/asset-\d\d\.(jpg|mp4)$/.test(p)?p.slice(1):null;
    if(!f||!existsSync(resolve(root,f)))deny(404,'notFound');
-   const mime=f.endsWith('.html')?'text/html; charset=utf-8':f.endsWith('.mjs')?'application/javascript':f.endsWith('.css')?'text/css':f.endsWith('.jpg')?'image/jpeg':'video/mp4';
+   const mime=f.endsWith('.html')?'text/html; charset=utf-8':f.endsWith('.mjs')||f.endsWith('.js')?'application/javascript':f.endsWith('.css')?'text/css':f.endsWith('.jpg')?'image/jpeg':f.endsWith('.png')?'image/png':f.endsWith('.svg')?'image/svg+xml':'video/mp4';
    const data=readFileSync(resolve(root,f));res.writeHead(200,{'Content-Type':mime,'Content-Length':data.length});res.end(data);
   }catch(e){if(!res.headersSent)json(e instanceof DomainError?e.status:500,{error:e instanceof DomainError?e.key:'serverError'});else res.end()}
  });

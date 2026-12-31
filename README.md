@@ -2,7 +2,7 @@
 Germany → India | Copper, aluminium, zinc | fictional fixture, not a production system.
 
 ## Try it
-**Non-technical:** open `dist/scrapintel_v15.html` in a full desktop/mobile browser. It contains the same domain rules, website, application, existing V13 photos and video recordings. Browser storage only. WhatsApp previews may suppress scripts; save and open in a real browser. No real data.
+**Non-technical:** run `npm start` and open `http://127.0.0.1:4183/`. The React application uses the same fixture domain rules and local SQLite database. No real data.
 
 **Engineering:** Node.js 24+; no runtime npm packages or external calls. From this folder:
 ```sh
@@ -25,7 +25,7 @@ Switch between fixture accounts in the left sidebar of Explore Demo. Two buyers,
 7. Settings are shared; reset revokes fixture sessions and replaces only this fixture DB/browser state.
 
 ## Architecture
-`src/domain.mjs`: common pure domain transitions, actor-specific read model and validation; shared by browser offline and local API. `src/server.mjs`: loopback Node HTTP, SQLite store, session hash, scoped actions, transactions. `src/providers.mjs`: exact copy of inspected Core V4 provider contract; intentionally inactive. `web/`: modular native JS, localized UI and exports. `scripts-build.mjs`: generates single-file offline version from same source and assets. `reference/core-v4-registry.json`: applicable generic module registry. Internal standards and the archived V13 baseline are available separately from the founder. No React migration: retaining zero-dependency vanilla JS for a small, testable local build avoids introducing an unverified toolchain; future React/V4.2 migration can consume same API/domain. No claim that V4.2 was reused.
+`src/domain.mjs`: common pure domain transitions, actor-specific read model and validation. `src/server.mjs`: loopback Node HTTP, SQLite store, session hash, scoped actions, transactions. `src/providers.mjs`: exact copy of inspected Core V4 provider contract; intentionally inactive. `web-react/`: React 19 UI built by Vite. `reference/core-v4-registry.json`: applicable generic module registry. Internal standards and the archived V13 baseline are available separately from the founder.
 
 V15 restores the approved V13 visual structure on the V14 shared domain; no legacy iframe or legacy data handlers were restored. The original V13 remains unchanged in the founder’s separate archive. Prior content has been condensed and the historical numbers marked as carried-over; not a refreshed trade study. Existing video files are retained unchanged. V13/V15 desktop browser comparison and four-role inspection happy path were exercised in a local static preview; mobile/tablet, browser file upload, Excel/PDF UI, full accessibility and video playback QA remain pending. See docs/V15-DESIGN-RELEASE.md.
 

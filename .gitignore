@@ -3,4 +3,5 @@ data/
 *.fixture.sqlite*
 .env
 dist/
+react-dist/
 *.log
