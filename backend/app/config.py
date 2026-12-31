@@ -1,3 +1,4 @@
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -12,7 +13,7 @@ ROOT = BACKEND.parent
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="SCRAPINTEL_", env_file=BACKEND / ".env", extra="ignore")
 
-    env: Literal["development", "test", "production"] = "development"
+    env: Literal["development", "test", "demo", "production"] = "development"
     host: str = "127.0.0.1"
     port: int = 4183
     database_path: Path = BACKEND / "data" / "scrapintel.db"
@@ -23,6 +24,10 @@ class Settings(BaseSettings):
     mail_mode: Literal["outbox"] = "outbox"
     # The buyer chooses the outcome of a payment; no money moves.
     payment_mode: Literal["simulated"] = "simulated"
+
+    # Public demo only. Traders and the administrator need different ones, so no guest is administrator.
+    demo_password: str = ""
+    demo_admin_password: str = ""
 
     session_hours: int = 12
     session_idle_minutes: int = 120
@@ -41,8 +46,22 @@ class Settings(BaseSettings):
             raise ValueError(
                 "Production start is blocked: no real email or payment provider is configured yet"
             )
+        if self.env == "demo":
+            return self._safe_demo()
         if self.host not in loopback:
             raise ValueError("Development mode exposes the email outbox and must stay on a loopback address")
+        return self
+
+    def _safe_demo(self):
+        if not self.public_url.startswith("https://"):
+            raise ValueError("The demo needs an https:// public URL")
+        if min(len(self.demo_password), len(self.demo_admin_password)) < 16:
+            raise ValueError("The demo needs two passwords of at least 16 characters")
+        if self.demo_password == self.demo_admin_password:
+            raise ValueError("The demo administrator needs a password of its own")
+        self.dev_origins = []
+        if own := os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
+            self.allowed_hosts = [*self.allowed_hosts, own]
         return self
 
     @property

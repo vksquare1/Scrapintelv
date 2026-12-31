@@ -1,0 +1,28 @@
+# Public demo of the backend on Render's free plan. Vercel serves the website and forwards /api here.
+# The free plan loses the disk whenever the service sleeps, so every start creates the made-up data again.
+services:
+  - type: web
+    name: scrapintel-demo
+    runtime: python
+    plan: free
+    region: frankfurt
+    branch: main
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && python -m app.cli serve
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.14"
+      - key: PORT
+        value: "10000"
+      - key: SCRAPINTEL_PORT
+        value: "10000"
+      - key: SCRAPINTEL_HOST
+        value: 0.0.0.0
+      - key: SCRAPINTEL_ENV
+        value: demo
+      - key: SCRAPINTEL_PUBLIC_URL
+        value: https://scrapintelv.vercel.app
+      - key: SCRAPINTEL_DEMO_PASSWORD
+        generateValue: true
+      - key: SCRAPINTEL_DEMO_ADMIN_PASSWORD
+        generateValue: true

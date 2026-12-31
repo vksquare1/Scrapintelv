@@ -1,7 +1,7 @@
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, Depends, Request, Response
 
 from .. import accounts
-from ..deps import COOKIE, Config, CurrentUser, Db, Ip, limit, optional_user
+from ..deps import COOKIE, Config, CurrentUser, Db, Ip, closed_in_demo, limit, optional_user
 from ..errors import AppError
 from ..schemas import (
     ChangePasswordInput,
@@ -16,6 +16,7 @@ from ..schemas import (
 from ..security import csrf_token
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
+CLOSED = Depends(closed_in_demo)
 
 
 def _set_cookie(response: Response, settings: Config, token: str) -> None:
@@ -31,14 +32,14 @@ def _limit_email(request: Request, settings: Config, email: str) -> None:
         request.app.state.limiter.check(f"mail|{email}", 5, 900)
 
 
-@router.post("/register", status_code=202, dependencies=[limit("register", 10, 3600)])
+@router.post("/register", status_code=202, dependencies=[CLOSED, limit("register", 10, 3600)])
 def register(data: RegisterInput, request: Request, db: Db, settings: Config) -> Ok:
     _limit_email(request, settings, data.email)
     accounts.register(db, settings, data)
     return Ok()
 
 
-@router.post("/resend-verification", status_code=202, dependencies=[limit("mail", 10, 3600)])
+@router.post("/resend-verification", status_code=202, dependencies=[CLOSED, limit("mail", 10, 3600)])
 def resend_verification(data: EmailInput, request: Request, db: Db, settings: Config) -> Ok:
     _limit_email(request, settings, data.email)
     accounts.resend_verification(db, settings, data.email)
@@ -74,7 +75,7 @@ def logout(request: Request, response: Response, user: CurrentUser, db: Db) -> O
     return Ok()
 
 
-@router.post("/forgot-password", status_code=202, dependencies=[limit("mail", 10, 3600)])
+@router.post("/forgot-password", status_code=202, dependencies=[CLOSED, limit("mail", 10, 3600)])
 def forgot_password(data: EmailInput, request: Request, db: Db, settings: Config) -> Ok:
     _limit_email(request, settings, data.email)
     accounts.request_reset(db, settings, data.email)
@@ -87,7 +88,7 @@ def reset_password(data: TokenPasswordInput, db: Db, settings: Config, ip: Ip) -
     return Ok()
 
 
-@router.post("/change-password", dependencies=[limit("change-password", 10, 900)])
+@router.post("/change-password", dependencies=[CLOSED, limit("change-password", 10, 900)])
 def change_password(
     data: ChangePasswordInput, response: Response, user: CurrentUser, db: Db, settings: Config
 ) -> SessionOut:

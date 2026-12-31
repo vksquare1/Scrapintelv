@@ -18,11 +18,22 @@ function AuthPage({ title, intro, children, wide }) {
 
 const LoginLink = () => <Link to="/login">{usePrefs().t('signIn')}</Link>;
 
+function useHealth() {
+  const [health, setHealth] = useState(null);
+  useEffect(() => { api('/health').then(setHealth, () => {}); }, []);
+  return health;
+}
+
+/** The public demo has fixed accounts, so there is nothing to register or to reset. */
+function DemoClosed({ title }) {
+  const { t } = usePrefs();
+  return <AuthPage title={title} intro={t('demoClosed')}><p><LoginLink /></p></AuthPage>;
+}
+
 /** Emails are not really sent yet, so in development point to where they are kept. */
 function CheckEmail({ email }) {
   const { t } = usePrefs();
-  const [outbox, setOutbox] = useState(false);
-  useEffect(() => { api('/health').then(h => setOutbox(h.outbox), () => {}); }, []);
+  const outbox = useHealth()?.outbox;
   return (
     <AuthPage title={t('checkEmail')}>
       <p>{t('checkEmailText')} <strong>{email}</strong></p>
@@ -71,7 +82,9 @@ export function Register() {
     setSentTo(data.email);
   });
   const wanted = params.get('role');
+  const demo = useHealth()?.environment === 'demo';
   if (user) return <Navigate to="/app" replace />;
+  if (demo) return <DemoClosed title={t('createAccount')} />;
   if (sentTo) return <CheckEmail email={sentTo} />;
   return (
     <AuthPage title={t('createAccount')} wide>
@@ -127,6 +140,8 @@ export function ForgotPassword() {
     await post('forgot-password', data);
     setSentTo(data.email);
   });
+  const demo = useHealth()?.environment === 'demo';
+  if (demo) return <DemoClosed title={t('forgotPassword')} />;
   if (sentTo) return <CheckEmail email={sentTo} />;
   return (
     <AuthPage title={t('forgotPassword')} intro={t('forgotIntro')}>

@@ -3,7 +3,7 @@ import re
 import time
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
@@ -12,7 +12,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from . import errors, photos
 from .config import ROOT, Settings, get_settings
 from .db import Database
-from .deps import Db
+from .deps import Db, approved
 from .errors import AppError, error_response
 from .routers import (
     account,
@@ -118,6 +118,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.include_router(module.router)
     if settings.env == "development":
         app.include_router(dev.router)
+    elif settings.env == "demo":  # The messages contain links that open accounts.
+        app.include_router(dev.router, dependencies=[Depends(approved("admin"))])
 
     build = ROOT / "react-dist"
     build.mkdir(exist_ok=True)  # Before the first build, a missing folder would answer 500 instead of 404.

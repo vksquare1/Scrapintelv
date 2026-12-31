@@ -66,9 +66,10 @@ class Browser:
         self.portal = portal
         self.http = TestClient(portal.app, base_url=ORIGIN, raise_server_exceptions=False)
         self.csrf = ""
+        self.origin = ORIGIN
 
     def call(self, method: str, path: str, data=None, **headers):
-        headers = {"Origin": ORIGIN, "X-CSRF-Token": self.csrf} | {
+        headers = {"Origin": self.origin, "X-CSRF-Token": self.csrf} | {
             k.replace("_", "-"): v for k, v in headers.items()
         }
         return self.http.request(method, f"/api{path}", json=data, headers=headers)
@@ -115,7 +116,7 @@ class Browser:
         return response.json()
 
     def upload(self, content: bytes, content_type="image/png"):
-        headers = {"Origin": ORIGIN, "X-CSRF-Token": self.csrf, "Content-Type": content_type}
+        headers = {"Origin": self.origin, "X-CSRF-Token": self.csrf, "Content-Type": content_type}
         return self.http.post("/api/photos", content=content, headers=headers)
 
 

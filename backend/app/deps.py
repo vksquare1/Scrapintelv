@@ -88,6 +88,12 @@ def limit(name: str, count: int, seconds: int):
     return Depends(guard)
 
 
+def closed_in_demo(settings: Config) -> None:
+    """The demo is public and sends no emails: nobody may leave personal data or lock out other guests."""
+    if settings.env == "demo":
+        raise AppError(403, "demoClosed")
+
+
 def log_download(request: Request, user: User, action: str, **data) -> None:
     """Downloads only read, so the note that one happened needs its own transaction."""
     with request.app.state.database.writer() as writer:

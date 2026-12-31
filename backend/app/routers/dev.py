@@ -1,4 +1,5 @@
-"""Local stand-in for a mailbox. Only mounted in development, which is limited to loopback addresses."""
+"""Local stand-in for a mailbox. In development, which is limited to loopback addresses, or for
+administrators of the demo."""
 
 from fastapi import APIRouter
 from sqlalchemy import select

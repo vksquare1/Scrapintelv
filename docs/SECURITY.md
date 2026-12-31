@@ -32,6 +32,8 @@ Dependencies: no known vulnerabilities on npm. Pillow 13.0.0 has one (GHSA-rr9w-
 
 ## Open before a real launch
 The server refuses to start with `SCRAPINTEL_ENV=production` until the first two points are solved.
+The separate `demo` mode (see the README) may be public, because it holds only made-up data, has no registration or password reset, and shows the outbox to administrators only. Never enter real personal data there.
+
 1. **Email provider.** Messages stay in a local outbox that anyone on this computer can read, including password links. A real provider must deliver them, and message bodies must no longer be kept.
 2. **Payment provider.** Payments are simulated. A real one needs a hosted checkout, signed notifications, invoices and VAT.
 3. **Hosting.** HTTPS in front of the server, scheduled backups on another device, monitoring, and a single server process: the sign-in limits are kept in memory and the database is one file. Behind a proxy the limits need the visitor's real address, which the server ignores today.

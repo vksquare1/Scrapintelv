@@ -29,9 +29,9 @@ const rows = [
   ['emailConfirmed', 'Email confirmed. You can log in now.', 'E-Mail bestätigt. Sie können sich jetzt anmelden.', 'ईमेल की पुष्टि हो गई। अब लॉग इन करें।'],
   ['openOutbox', 'Open local outbox', 'Lokalen Postausgang öffnen', 'स्थानीय आउटबॉक्स खोलें'],
   ['outbox', 'Local outbox', 'Lokaler Postausgang', 'स्थानीय आउटबॉक्स'],
-  ['outboxText', 'Development only. Emails are stored here and never sent.', 'Nur für die Entwicklung. E-Mails werden hier gespeichert und nie versendet.', 'केवल विकास के लिए। ईमेल यहाँ रखे जाते हैं, भेजे नहीं जाते।'],
+  ['outboxText', 'Emails are stored here and never sent.', 'E-Mails werden hier gespeichert und nie versendet.', 'केवल विकास के लिए। ईमेल यहाँ रखे जाते हैं, भेजे नहीं जाते।'],
   ['myWorkspace', 'Open portal', 'Portal öffnen', 'पोर्टल खोलें'],
-  ['localBuild', 'Local build · emails and payments are simulated', 'Lokale Version · E-Mails und Zahlungen simuliert', 'स्थानीय संस्करण · ईमेल और भुगतान सिम्युलेटेड'],
+  ['localBuild', 'Demo version · emails and payments are simulated', 'Demoversion · E-Mails und Zahlungen simuliert', 'डेमो संस्करण · ईमेल और भुगतान सिम्युलेटेड'],
   ['approved', 'Approved', 'Genehmigt', 'स्वीकृत'],
   ['applicationPendingTitle', 'Your application is being reviewed', 'Ihr Antrag wird geprüft', 'आपके आवेदन की समीक्षा हो रही है'],
   ['applicationPendingText', 'An administrator checks your company details. We will email you the decision.', 'Ein Administrator prüft Ihre Firmendaten. Die Entscheidung erhalten Sie per E-Mail.', 'व्यवस्थापक आपकी कंपनी का विवरण जाँच रहा है। निर्णय ईमेल से मिलेगा।'],
@@ -282,6 +282,7 @@ const rows = [
   ['metalUnavailable', 'This metal is not available any more. Choose another one.', 'Dieses Metall ist nicht mehr verfügbar. Bitte wählen Sie ein anderes.', 'यह धातु अब उपलब्ध नहीं है। दूसरी चुनें।'],
   ['nameTaken', 'Another metal already has this name.', 'Ein anderes Metall hat bereits diesen Namen.', 'किसी अन्य धातु का नाम पहले से यही है।'],
   ['lastMetal', 'At least one metal must stay switched on.', 'Mindestens ein Metall muss eingeschaltet bleiben.', 'कम से कम एक धातु चालू रहनी चाहिए।'],
+  ['demoClosed', 'This public demo works with fixed example accounts. Registration and password changes are switched off.', 'Diese öffentliche Demo nutzt feste Beispielkonten. Registrierung und Passwortänderungen sind ausgeschaltet.', 'यह सार्वजनिक डेमो तय उदाहरण खातों से चलता है। पंजीकरण और पासवर्ड बदलना बंद है।'],
   ['priceChanged', 'The price has changed. Check the new price before you pay.', 'Der Preis hat sich geändert. Prüfen Sie den neuen Preis, bevor Sie bezahlen.', 'कीमत बदल गई है। भुगतान से पहले नई कीमत देखें।'],
 
   // Website and shared labels

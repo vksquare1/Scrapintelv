@@ -91,16 +91,17 @@ def create_admin(settings: Settings, email: str, name: str) -> None:
 
 
 def seed_demo(settings: Settings) -> None:
-    if settings.env != "development":
-        sys.exit("Demo accounts can only be created in development.")
-    password = f"demo-{secrets.token_urlsafe(9)}"
+    if settings.env not in ("development", "demo"):
+        sys.exit("Demo accounts can only be created in development or in the demo.")
+    password = settings.demo_password or f"demo-{secrets.token_urlsafe(9)}"
     password_hash = hasher.hash(password)
+    admin_hash = hasher.hash(settings.demo_admin_password) if settings.demo_admin_password else password_hash
     created = []
     with Database(settings.database_url).writer() as db:
         for role, name, city, key in DEMO:
             email = f"{key}@demo.example.com"
             if not find_user(db, email):
-                _add_user(db, role, name, city, email, password_hash)
+                _add_user(db, role, name, city, email, admin_hash if role == "admin" else password_hash)
                 created.append(email)
         db.commit()
     seed_lots(settings)
@@ -109,6 +110,8 @@ def seed_demo(settings: Settings) -> None:
         print("The demo accounts already exist; their passwords are unchanged.")
         return
     print("Created:", *created, sep="\n  ")
+    if settings.env == "demo":
+        return  # The passwords are in the settings, and must not end up in the log.
     print(f"Password for all of them: {password}\nIt is shown only once.")
 
 
@@ -204,9 +207,12 @@ def run(args: argparse.Namespace, settings: Settings) -> None:
     elif args.command == "seed-demo":
         seed_demo(settings)
     elif args.command == "serve":
+        if settings.env == "demo":
+            seed_demo(settings)
         logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
         print(f"ScrapIntel: {settings.public_url}")
-        # proxy_headers off: otherwise a local client could forge its address and dodge the rate limits.
+        # proxy_headers off: otherwise a client could forge its address and dodge the rate limits. Behind a
+        # proxy, as in the demo, all visitors therefore share one limit.
         uvicorn.run(create_app(settings), host=settings.host, port=settings.port, proxy_headers=False,
                     access_log=False)  # fmt: skip
         running.close()
