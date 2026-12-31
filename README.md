@@ -1,39 +1,64 @@
-# ScrapIntel V15 — local functional MVP candidate
-Germany → India | Copper, aluminium, zinc | fictional fixture, not a production system.
+# ScrapIntel
+B2B portal for the Germany → India trade in metal scrap, starting with copper, aluminium and zinc. Buyers, sellers and inspectors register, an administrator approves them, and the scrap sale itself stays outside the platform.
 
-## Try it
-**Non-technical:** run `npm start` and open `http://127.0.0.1:4183/`. The React application uses the same fixture domain rules and local SQLite database. No real data.
+**Status:** every module runs on the Python backend. This is local development software: emails are stored instead of sent, payments are simulated, and a production start is refused.
 
-**Engineering:** Node.js 24+; no runtime npm packages or external calls. From this folder:
+## Run it
+Needs Python 3.14+ and Node.js 24+.
 ```sh
 npm ci
-npm test
-npm run check
-npm run build
 npm start
 ```
-Open http://127.0.0.1:4183/ (loopback only). The local version uses HTTP API and a persistent SQLite fixture database. Never expose to the internet; production/sandbox startup refused. Existing videos are old recordings and may show another UI. No new media.
+Open http://127.0.0.1:4183/. On Windows you can double-click `START-WINDOWS.cmd` instead. The first start creates `backend/.venv` and the database.
 
-Switch between fixture accounts in the left sidebar of Explore Demo. Two buyers, two sellers, two inspectors and admin are available. An application reviewed by the demo admin creates another fictional account. No real account creation or identity verification. Use email addresses ending in .invalid. The actual sale/dispatch/customs/payment for the scrap remain outside ScrapIntel.
+Create accounts to sign in with:
+```sh
+npm run backend -- seed-demo                                # 7 demo accounts, example lots and made-up reference prices; prints the password once
+npm run backend -- create-admin --email you@company.com     # your own administrator; asks for a password
+```
+Emails, including confirmation and password links, appear at http://127.0.0.1:4183/outbox.
 
-1. Seller publishes a lot with actual declared specification, HS, asking price and stock; edit/version or withdraw.
-2. Buyer searches, shortlists and requests contact.
-3. Switch to seller; accept; switch to buyer to reveal consented contact details and book agreed inspection.
-4. Simulate failed or successful €500 service payment; admin assigns qualified available inspector; inspector accepts/declines, drafts and submits report.
-5. Buyer sees report, photos, notification and print/save PDF. Submitted report cannot be rewritten.
-6. Simulate €50/month intelligence subscription; fictional market data only. Cancel and access is removed.
-7. Settings are shared; reset revokes fixture sessions and replaces only this fixture DB/browser state.
+For frontend work, run `npm start` and `npm run dev` side by side and use http://localhost:5173/react/.
 
-## Architecture
-`src/domain.mjs`: common pure domain transitions, actor-specific read model and validation. `src/server.mjs`: loopback Node HTTP, SQLite store, session hash, scoped actions, transactions. `src/providers.mjs`: exact copy of inspected Core V4 provider contract; intentionally inactive. `web-react/`: React 19 UI built by Vite. `reference/core-v4-registry.json`: applicable generic module registry. Internal standards and the archived V13 baseline are available separately from the founder.
+## What works
+| Module | State |
+|---|---|
+| Registration, email confirmation, sign-in, password reset and change | Done |
+| Application review: approve, reject with a reason, correct and resubmit | Done |
+| Profile, language, currency and theme | Done |
+| Website in English, German and Hindi, with Login and Register buttons that lead to the separate portal | Done |
+| Seller lots: drafts with undo, publish, withdraw, version history, photos | Done |
+| Buyer search, shortlist and contact requests | Done |
+| Inspection booking, assignment, reports with photos and PDF | Done |
+| Catalogue & fees: administrators change metals, HS codes, fees and exchange rates | Done |
+| Payments and refunds for inspections | Simulated, no money moves |
+| Market data subscription | Simulated payment; administrators enter the prices |
+| In-app notifications, CSV and Excel exports | Done |
+| User administration, lot removal, activity log | Done |
+| Copy of personal data, account deletion | Done; retention periods need a legal decision |
+| Backup and restore | Done; started by hand |
 
-V15 restores the approved V13 visual structure on the V14 shared domain; no legacy iframe or legacy data handlers were restored. The original V13 remains unchanged in the founder’s separate archive. Prior content has been condensed and the historical numbers marked as carried-over; not a refreshed trade study. Existing video files are retained unchanged. V13/V15 desktop browser comparison and four-role inspection happy path were exercised in a local static preview; mobile/tablet, browser file upload, Excel/PDF UI, full accessibility and video playback QA remain pending. See docs/V15-DESIGN-RELEASE.md.
+## Layout
+- `backend/app/`: FastAPI application. `accounts.py` holds the account rules, `listings.py` the lot rules, `bookings.py` the inspection rules, `payments.py` the simulated payments, `catalogue.py` metals, fees and rates, `report_pdf.py` the PDF, `photos.py` the upload handling, `routers/` the endpoints, `models.py` the tables.
+- `backend/migrations/`: database migrations, applied on every start.
+- `web-react/`: React interface (`components/Shells.jsx` holds the layouts of the website, the login pages and the portal), built by Vite into `react-dist/` and served by the backend.
+- `tests/`: checks on texts and constants. `tests/e2e/`: the portal in a real browser.
+- `docs/ACCOUNTS.md`: account and security rules. `docs/MARKETPLACE.md`: lots, photos, search and contact rules. `docs/INSPECTIONS.md`: booking, payment and report rules. `docs/OPERATIONS.md`: subscription, notifications, administration, personal data and exports. `docs/SECURITY.md`: protections, the security review and what is open before a launch. The other files in `docs/`, and `reference/`, describe the earlier V14/V15 demo, whose Node code was removed.
 
-## Storage
-Default `data/scrapintel.fixture.sqlite` (ignored). Set `DB_PATH` to a separate path ending .fixture.sqlite; `PORT` optionally changes loopback port. SQLite version 1 stores records in an indexed collection table with JSON validity check plus hashed fixture sessions. Each mutation is a SQLite transaction. Logical product collections are documented in docs/DATA.md. This small snapshot repository is not a production normalized PostgreSQL schema, nor load-tested. For manual backup, stop process, copy database file plus any WAL/SHM companions if present; restart disposable copies only. Never copy demo records into a production database. No managed auth, database, storage, email, billing, AI, market feed or production backend deployment configured. The hosted demo uses browser storage only.
+## Tests
+```sh
+npm run test:backend   # rules, access and data, about 20 seconds
+npm test               # build, texts in all languages
+npm run test:e2e       # complete journeys, accessibility and phone layout in Google Chrome, about a minute
+```
+The browser tests start their own server with a temporary database and never touch `backend/data`. If one fails, screenshots are in `tests/e2e/failures/`. GitHub runs all three on every push, and checks the dependencies for known vulnerabilities every week.
 
-## Evidence
-See `docs/ACCEPTANCE.md`, `docs/API.md`, `docs/PRD.md`, `docs/MODULES.csv`, `docs/DATA.md` and `docs/V13-audit.md`. CI recipe tests/build/check only; remote CI not verified until actually pushed. Production sign-off is not granted.
+## Data
+The database is `backend/data/scrapintel.db` and photos are in `backend/data/uploads/`; both are ignored by git. Settings are listed in `backend/.env.example`.
 
-## Handover scope
-This public repository contains the complete buildable V15 application, tests, reusable provider contracts, existing media and developer handover documents. The historical V13 snapshot and internal Venture Studio reference documents are intentionally kept in the founder’s separate handover archive. No credentials, real data or external services are included.
+```sh
+npm run backend -- backup                       # one ZIP in backend/data/backups, also while the server runs
+npm run backend -- backup --to E:/backups       # somewhere else
+npm run backend -- restore E:/backups/scrapintel-20270104-180000-ab12.zip   # stop the server first
+```
+A restore checks the file first and moves the current data to `backend/data/replaced-...` instead of deleting it. `docs/OPERATIONS.md` has the details.

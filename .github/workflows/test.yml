@@ -1,11 +1,13 @@
-name: Local fixture validation
+name: Tests
 on:
   push:
   pull_request:
+  schedule:
+    - cron: '0 6 * * 1' # Weekly, because new vulnerabilities appear without a change here.
 permissions:
   contents: read
 jobs:
-  checks:
+  frontend:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -13,6 +15,51 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci
-      - run: npm run check
       - run: npm test
-      - run: npm run build
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest -q
+  browser:
+    runs-on: ubuntu-latest # Comes with Google Chrome.
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: npm ci
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: screenshots
+          path: tests/e2e/failures/
+          if-no-files-found: ignore
+  dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: npm audit
+      - run: pip install pip-audit
+      # Ignored: a crash in Pillow's ImageMath, which this project never calls. No fixed version exists yet.
+      - run: pip-audit -r backend/requirements.txt --ignore-vuln GHSA-rr9w-vmjp-9cg9
