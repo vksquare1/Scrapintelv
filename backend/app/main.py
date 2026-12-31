@@ -120,7 +120,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.include_router(dev.router)
 
     build = ROOT / "react-dist"
-    app.mount("/react", StaticFiles(directory=build, check_dir=False), name="react")
+    build.mkdir(exist_ok=True)  # Before the first build, a missing folder would answer 500 instead of 404.
+    app.mount("/react", StaticFiles(directory=build), name="react")
 
     @app.get("/assets/{name}")
     def asset(name: str):
