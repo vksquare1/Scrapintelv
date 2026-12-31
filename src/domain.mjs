@@ -1,5 +1,5 @@
-/** ScrapIntel 14 fixture domain. Same rules in local HTTP and offline demo. No real identities/payment. */
-export const VERSION='14.0.0', HS={Copper:'7404',Aluminium:'7602',Zinc:'7902'}, FEE=50000, PLAN=5000;
+/** ScrapIntel 15 fixture domain. Same rules in local HTTP and offline demo. No real identities/payment. */
+export const VERSION='15.0.0', HS={Copper:'7404',Aluminium:'7602',Zinc:'7902'}, FEE=50000, PLAN=5000;
 export const ACCOUNTS=[
  ['buyer-a','buyer','Buyer India A','Pune','buyer-a@example.invalid'],['buyer-b','buyer','Buyer India B','Delhi','buyer-b@example.invalid'],
  ['seller-a','seller','Rhein Metal Demo','Duisburg','seller-a@example.invalid'],['seller-b','seller','Bavaria Metals Demo','Nürnberg','seller-b@example.invalid'],

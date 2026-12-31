@@ -15,3 +15,6 @@
 | G10 | NO GO | independent review + launch signoff |
 ## Threat/risk register
 Fixture login selects known accounts intentionally; never expose or reuse in production. Offline store untrusted and inspectable; no PII. Server host/origin restrictions, hashed sessions, owner checks, no external calls, controlled routes, escaping at UI boundary, DB transaction, input constraints. The repository is small snapshot storage, not hardened multi-tenant production. Body upload validates type/size shape only, must add file signatures/scanning/private object storage before launch. No secure cookie/TLS in loopback fixture; production requires managed auth, secure storage, transport, CSRF/abuse controls and independent review. Admin workflow audited but no formal user verification. No guarantee about trade legality or shipment quality. All provider activation separately approved. Restore only disposable fixture data. No production deployment until qualified gate signoff.
+
+## V15 update
+See [V15 design release and QA evidence](V15-DESIGN-RELEASE.md). V14 business/domain/API tests retained; desktop browser happy-path inspection workflow across four roles and shared settings/reset now tested. Full G8 browser matrix, owner visual acceptance and production release gates remain open.
