@@ -1,0 +1,104 @@
+{
+  "version": "4.0.0",
+  "mode": "fixture only",
+  "modules": [
+    {
+      "id": "identity",
+      "status": "fixture server sessions; managed identity pending",
+      "depends": []
+    },
+    {
+      "id": "users",
+      "status": "fixture profile read/update; lifecycle pending",
+      "depends": [
+        "identity"
+      ]
+    },
+    {
+      "id": "organisations",
+      "status": "seeded two tenants; invitations and memberships administration pending",
+      "depends": [
+        "identity"
+      ]
+    },
+    {
+      "id": "authorization",
+      "status": "local server role/tenant enforcement; production policy pending",
+      "depends": [
+        "identity",
+        "organisations"
+      ]
+    },
+    {
+      "id": "data",
+      "status": "SQLite CRUD and schema v1; production migrations/storage pending",
+      "depends": [
+        "organisations"
+      ]
+    },
+    {
+      "id": "billing",
+      "status": "signed local fixture event; no payment provider",
+      "depends": [
+        "authorization",
+        "data"
+      ]
+    },
+    {
+      "id": "subscriptions",
+      "status": "fixture free/pro quota enforcement; cancellation lifecycle pending",
+      "depends": [
+        "billing"
+      ]
+    },
+    {
+      "id": "security",
+      "status": "local guards, bound queries, limits, CSP; formal review pending",
+      "depends": [
+        "authorization"
+      ]
+    },
+    {
+      "id": "privacy",
+      "status": "owner workspace JSON export; deletion/consent/legal review pending",
+      "depends": [
+        "authorization",
+        "data"
+      ]
+    },
+    {
+      "id": "notifications",
+      "status": "persisted local notices; email pending",
+      "depends": [
+        "data"
+      ]
+    },
+    {
+      "id": "admin",
+      "status": "owner export/reset; admin UI incomplete",
+      "depends": [
+        "authorization"
+      ]
+    },
+    {
+      "id": "ai",
+      "status": "adapter contract only",
+      "depends": []
+    },
+    {
+      "id": "connectors",
+      "status": "adapter contract only",
+      "depends": []
+    },
+    {
+      "id": "ux",
+      "status": "workbench UI and theme; customer UI, translation/currency pending",
+      "depends": []
+    },
+    {
+      "id": "infrastructure",
+      "status": "loopback server and CI recipe; cloud deploy/monitor/restore pending",
+      "depends": []
+    }
+  ]
+}

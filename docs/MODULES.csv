@@ -1,0 +1,16 @@
+module,version,decision,maturity,evidence,remaining,owner,gate
+identity,14,adapt,fixture local tested,HTTP bearer session/revoke,managed identity and recovery,backend,G2
+users,14,adapt,fixture local tested,profile stable IDs,real account lifecycle,backend,G2
+organisations,14,build,fixture local tested,review application creates fictional org,real membership invitations and verification,backend,G3
+authorization,14,adapt,fixture local tested,role and participant negative tests,production policies independent review,security,G3
+data,14,build,fixture local tested,SQLite transaction/persistence,normalized migrations backup restore/private files,data,G4
+billing,14,adapt,simulated tested,authoritative fee and duplicate/retry,provider SDK and reconciliation,billing,G5
+subscriptions,14,adapt,simulated tested,access gated cancellation,provider lifecycle proration,billing,G5
+security,14,adapt,fixture local tested,validation and isolation origin,ASVS/TLS/security review,security,G3
+privacy,14,build,fixture local partial,requests and visible export,actual rights and legal review,legal,G6
+notifications,14,adapt,fixture local tested,recipient filter and read,provider delivery retry/outbox,backend,G7
+admin,14,build,fixture local tested,application review and assignment/audit,support and operational controls,operations,G8
+ai,4,retain contract,disabled,provider interface only,optional future approval,product,G7
+connectors,4,reuse exact contract,disabled,provider guard inactive,approved implementations/licences,integrations,G7
+ux,14,adapt,fixture local tested,3 languages render and shared state,real browser responsive/accessibility tests,UX,G8
+infrastructure,14,build,fixture local tested,lockfile local CI recipe and build,remote repo/deploy restore monitoring,DevOps,G9

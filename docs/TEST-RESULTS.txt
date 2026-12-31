@@ -1,0 +1,38 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> scrapintel-v14@14.0.0 test
+> node --test tests/*.test.mjs
+
+✔ registration persists, admin approval creates isolated fixture seller (8.603723ms)
+✔ seller validation, owner checks, edit versions and draft undo/redo (3.43303ms)
+✔ handshake, duplicates, contact private before acceptance and across buyers (3.343631ms)
+✔ booking snapshot, authoritative service fee, failure, retry and duplicate (2.328472ms)
+✔ admin assign, inspector accepts, report draft private then immutable submitted (0.890921ms)
+✔ decline then reassignment and paid cancellation refund (0.610558ms)
+✔ subscription server entitlement and cancellation (0.68477ms)
+✔ notifications private, profile stable ownership, privacy request (1.105423ms)
+✔ all locale dictionary keys present, currencies calculated from EUR (27.702555ms)
+✔ CSV formula injection and real XLSX zip signature (3.256549ms)
+✔ HTTP auth, tenant access, validation, reset, origin and API/UI static routes (175.199764ms)
+✔ SQLite persistence across restart, reset and failed transaction (9.989708ms)
+✔ non-fixture startup refused (0.390087ms)
+✔ portable HTML executes and renders all site/role pages in EN/DE/HI with stub DOM (636.308289ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 967.219075
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> scrapintel-v14@14.0.0 check
+> node --check src/domain.mjs && node --check src/server.mjs && node --check web/app.mjs && node --check web/i18n.mjs
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> scrapintel-v14@14.0.0 build
+> node scripts-build.mjs
+
+Portable fixture HTML generated: 4396855
