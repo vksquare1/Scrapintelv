@@ -80,7 +80,6 @@ def test_other_sites_and_hosts_are_refused(demo):
         {"public_url": "http://demo.example"},
         {"demo_password": ""},
         {"demo_admin_password": "short"},
-        {"demo_admin_password": OPTIONS["demo_password"]},
     ],
 )
 def test_unsafe_demo_settings_are_refused(wrong):

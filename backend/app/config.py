@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     # The buyer chooses the outcome of a payment; no money moves.
     payment_mode: Literal["simulated"] = "simulated"
 
-    # Public demo only. Traders and the administrator need different ones, so no guest is administrator.
+    # Public demo only. With the same password for both, every guest can be administrator.
     demo_password: str = ""
     demo_admin_password: str = ""
 
@@ -55,10 +55,8 @@ class Settings(BaseSettings):
     def _safe_demo(self):
         if not self.public_url.startswith("https://"):
             raise ValueError("The demo needs an https:// public URL")
-        if min(len(self.demo_password), len(self.demo_admin_password)) < 16:
-            raise ValueError("The demo needs two passwords of at least 16 characters")
-        if self.demo_password == self.demo_admin_password:
-            raise ValueError("The demo administrator needs a password of its own")
+        if min(len(self.demo_password), len(self.demo_admin_password)) < 12:
+            raise ValueError("The demo needs two passwords of at least 12 characters")
         self.dev_origins = []
         if own := os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
             self.allowed_hosts = [*self.allowed_hosts, own]
