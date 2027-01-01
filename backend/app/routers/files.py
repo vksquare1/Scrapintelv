@@ -3,7 +3,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import Response
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
@@ -56,10 +56,10 @@ def _may_view(db: Session, user: User, photo: Photo) -> bool:
 
 
 @router.get("/{photo_id}")
-def download(photo_id: str, user: CurrentUser, db: Db, settings: Config) -> FileResponse:
+def download(photo_id: str, user: CurrentUser, db: Db, settings: Config) -> Response:
     record = db.get(Photo, photo_id)
-    path = photos.path_of(settings, record.id) if record and _may_view(db, user, record) else None
-    if not path or not path.is_file():
+    content = photos.read(db, settings, record.id) if record and _may_view(db, user, record) else None
+    if content is None:
         raise AppError(404, "notFound")
     # A photo never changes, but access can end, so browsers keep it only briefly.
-    return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=300"})
+    return Response(content, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=300"})

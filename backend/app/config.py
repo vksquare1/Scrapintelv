@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     port: int = 4183
     database_path: Path = BACKEND / "data" / "scrapintel.db"
     database_dsn: SecretStr | None = None  # optional, dedicated Supabase sandbox only
+    shared_sandbox: bool = False  # explicit opt-in for authenticated hosted fixture
     public_url: str = "http://127.0.0.1:4183"
     allowed_hosts: list[str] = ["127.0.0.1", "localhost"]
     # The Vite dev server proxies /api but keeps the browser's own Origin.
@@ -50,18 +51,32 @@ class Settings(BaseSettings):
             raise ValueError(
                 "Production start is blocked: no real email or payment provider is configured yet"
             )
+        if self.shared_sandbox:
+            if (
+                self.env != "demo"
+                or not self.database_dsn
+                or self.public_url != "https://scrapintelv.vercel.app"
+                or self.demo_password == self.demo_admin_password
+                or min(len(self.demo_password), len(self.demo_admin_password)) < 16
+            ):
+                raise ValueError(
+                    "Shared sandbox requires HTTPS demo, database and distinct 16+ character passwords"
+                )
         if self.database_dsn:
-            # Never attach the public Render demo, production, or tests to this shared sandbox.
-            if self.env != "development" or self.host not in loopback:
-                raise ValueError("The Supabase sandbox is restricted to local development")
+            # Local development or explicitly opted-in authenticated fixture only.
+            if not self.shared_sandbox and (self.env != "development" or self.host not in loopback):
+                raise ValueError("The Supabase sandbox is restricted to development or approved shared demo")
             try:
                 url = make_url(self.database_dsn.get_secret_value())
                 ref = "wrlmhohsuvvdnrmjxtqg"
-                direct = url.host == f"db.{ref}.supabase.co" and url.username == "postgres"
+                allowed_roles = (
+                    {"scrapintel_runtime"} if self.shared_sandbox else {"postgres", "scrapintel_runtime"}
+                )
+                direct = url.host == f"db.{ref}.supabase.co" and url.username in allowed_roles
                 pooler = bool(
                     url.host
                     and url.host.endswith(".pooler.supabase.com")
-                    and url.username == f"postgres.{ref}"
+                    and url.username in {f"{role}.{ref}" for role in allowed_roles}
                 )
                 if not (
                     url.drivername == "postgresql+psycopg"

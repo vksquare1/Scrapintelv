@@ -103,6 +103,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "environment": settings.env,
             "outbox": settings.env == "development",
             "database": "supabase-sandbox" if settings.database_dsn else "sqlite",
+            "shared_sandbox": settings.shared_sandbox,
         }
 
     for module in (

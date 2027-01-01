@@ -12,7 +12,9 @@ from pathlib import Path
 import uvicorn
 from alembic import command
 from alembic.config import Config as AlembicConfig
-from sqlalchemy import func, select
+from alembic.script import ScriptDirectory
+from sqlalchemy import delete, func, select, text
+from sqlalchemy.engine import make_url
 
 from . import backup, listings, photos
 from .accounts import audit, find_user
@@ -20,9 +22,9 @@ from .bookings import today
 from .config import BACKEND, ROOT, Settings, get_settings
 from .db import Database, now
 from .main import create_app
-from .models import COUNTRY, Application, Lot, MarketPrice, Organisation, User
+from .models import COUNTRY, Application, Lot, MarketPrice, Organisation, User, UserSession
 from .schemas import EMAIL, LotFields
-from .security import hasher, password_ok
+from .security import hasher, password_ok, verify_password
 
 DEMO = [
     ("buyer", "Buyer India A", "Pune", "buyer-a"),
@@ -54,6 +56,20 @@ def migrate(settings: Settings) -> None:
     config = AlembicConfig()
     config.set_main_option("script_location", str(BACKEND / "migrations"))
     config.attributes["url"] = settings.database_url
+    if (
+        settings.database_dsn
+        and make_url(settings.database_url).username.split(".")[0] == "scrapintel_runtime"
+    ):
+        # The hosted/runtime account cannot change schema. Require the owner-applied revision.
+        database = Database(settings.database_url)
+        try:
+            with database.reader() as db:
+                version = db.scalar(text("SELECT version_num FROM alembic_version"))
+                if version != ScriptDirectory.from_config(config).get_current_head():
+                    sys.exit("Sandbox schema revision differs from application; operator migration required.")
+        finally:
+            database.engine.dispose()
+        return
     command.upgrade(config, "head")
 
 
@@ -100,9 +116,16 @@ def seed_demo(settings: Settings) -> None:
     with Database(settings.database_url).writer() as db:
         for role, name, city, key in DEMO:
             email = f"{key}@demo.example.com"
-            if not find_user(db, email):
+            existing = find_user(db, email)
+            if not existing:
                 _add_user(db, role, name, city, email, admin_hash if role == "admin" else password_hash)
                 created.append(email)
+            elif settings.shared_sandbox:
+                # Hosted credentials are controlled by Render secrets, not public account settings.
+                expected = settings.demo_admin_password if role == "admin" else password
+                if not verify_password(existing.password_hash, expected):
+                    existing.password_hash = admin_hash if role == "admin" else password_hash
+                    db.execute(delete(UserSession).where(UserSession.user_id == existing.id))
         db.commit()
     seed_lots(settings)
     seed_prices(settings)

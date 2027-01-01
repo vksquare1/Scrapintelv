@@ -43,3 +43,29 @@ def test_unsafe_cloud_configuration_refused(changes):
     with pytest.raises(ValidationError) as error:
         Settings(_env_file=None, **({"database_dsn": DSN} | changes))
     assert "fake-test-password" not in str(error.value)
+
+
+def test_shared_hosted_sandbox_opt_in():
+    dsn = DSN.replace("postgres.wrlmhohsuvvdnrmjxtqg", "scrapintel_runtime.wrlmhohsuvvdnrmjxtqg")
+    options = dict(
+        env="demo",
+        host="0.0.0.0",
+        shared_sandbox=True,
+        database_dsn=dsn,
+        public_url="https://scrapintelv.vercel.app",
+        demo_password="Traders-secret-1234",
+        demo_admin_password="Admin-secret-5678",
+    )
+    settings = Settings(_env_file=None, **options)
+    assert settings.shared_sandbox
+    assert settings.database_url == dsn
+    for changes in (
+        {"database_dsn": DSN},
+        {"database_dsn": None},
+        {"env": "production"},
+        {"shared_sandbox": False},
+        {"public_url": "https://unrelated.invalid"},
+        {"demo_admin_password": options["demo_password"]},
+    ):
+        with pytest.raises(ValidationError):
+            Settings(_env_file=None, **(options | changes))
