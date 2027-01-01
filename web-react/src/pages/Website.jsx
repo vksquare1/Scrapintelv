@@ -1,7 +1,10 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui.jsx';
 import { useAuth } from '../lib/auth.jsx';
 import { usePrefs } from '../lib/prefs.jsx';
+
+import { TradeData, TradeSummary } from './TradeData.jsx';
+import { LatestDiscovery } from './Discovery.jsx';
 
 export const SITE_TABS = ['home', 'how', 'guide', 'quality', 'intel', 'pricing', 'trade', 'videos', 'legal'];
 const asset = name => `/assets/${name}`;
@@ -19,10 +22,12 @@ function Home() {
     <>
       <section className="hero"><div className="hero-inner"><div>
         <div className="eyebrow">{corridor}</div>
-        <h1>{t('hero')}</h1><p>{t('subtitle')}</p>
+        <h1>{t('marketHero')}</h1><p>{t('subtitle')}</p>
         <div className="pillrow">{['sellerDiscovery', 'optionalIntel', 'beforeDispatch'].map(k => <span className="pill" key={k}>✓ {t(k)}</span>)}</div>
-        <div className="hero-actions"><Button primary onClick={() => navigate('/register?role=buyer')}>{t('buyerRegister')}</Button><Button onClick={() => navigate('/register?role=seller')}>{t('sellerRegister')}</Button></div>
+        <div className="hero-actions"><Link className="button primary" to="/marketplace">{t('browseMarketplace')}</Link><Link className="button" to="/login">{t('signIn')}</Link><Button primary onClick={() => navigate('/register?role=buyer')}>{t('buyerRegister')}</Button><Button onClick={() => navigate('/register?role=seller')}>{t('sellerRegister')}</Button></div>
       </div><div className="heroimg"><img src={asset('asset-00.jpg')} alt={corridor} /></div></div></section>
+      <section className="section"><div className="wrap"><form className="row" onSubmit={e => {e.preventDefault(); navigate('/marketplace?q=' + encodeURIComponent(new FormData(e.currentTarget).get('q')));}}><label>{t('search')} <input type="search" name="q" maxLength={100} placeholder={t('marketSearch')} /></label><Button primary type="submit">{t('search')}</Button></form><TradeSummary /></div></section>
+      <LatestDiscovery />
       <div className="trustbar"><div className="wrap trustgrid">
         {[['⇄', 'connectShort', t('registeredParties')], ['✓', 'inspectShort', `${money(fees?.inspection_fee_cents)} / ${t('visit')}`], ['▥', 'informShort', t('intel')], ['↔', 'negotiate', t('directOutside')], ['◇', 'transparent', t('noScrapPayment')]].map(([icon, label, detail]) =>
           <div className="trustitem" key={label}><span className="iconbox" aria-hidden="true">{icon}</span><div><strong>{t(label)}</strong><span>{detail}</span></div></div>)}
@@ -139,7 +144,7 @@ function Pricing() {
 
 function Trade() {
   const { t } = usePrefs();
-  return <Section><Panel title={t('trust')}><p>{t('tradeText')}</p></Panel><Panel title={t('policySources')}><p>{t('policyNote')}</p><p>{t('regulatory')}</p></Panel><Boundary /></Section>;
+  return <Section><TradeData /><Panel title={t('trust')}><p>{t('tradeText')}</p></Panel><Panel title={t('policySources')}><p>{t('policyNote')}</p><p>{t('regulatory')}</p></Panel><Boundary /></Section>;
 }
 
 function Videos() {
@@ -174,3 +179,4 @@ function InnerPage({ tab }) {
 export default function Website({ tab }) {
   return tab === 'home' ? <Home /> : <InnerPage tab={tab} />;
 }
+

@@ -14,6 +14,8 @@ PUBLIC = {
     "/api/health", "/api/auth/register", "/api/auth/resend-verification", "/api/auth/verify-email",
     "/api/auth/login", "/api/auth/session", "/api/auth/forgot-password", "/api/auth/reset-password",
     "/api/dev/outbox", "/api/catalogue",
+    "/api/public/lots", "/api/public/lots/{lot_id}", "/api/public/lots/{lot_id}/photo",
+    "/api/public/requirements", "/api/public/trade",
 }  # fmt: skip
 
 

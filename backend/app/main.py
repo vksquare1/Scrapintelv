@@ -22,6 +22,7 @@ from .routers import (
     catalogue,
     contacts,
     dev,
+    discovery,
     exports,
     files,
     intel,
@@ -29,6 +30,7 @@ from .routers import (
     market,
     notices,
     overview,
+    trade,
 )  # fmt: skip
 from .security import RateLimiter
 
@@ -120,6 +122,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         intel,
         exports,
         catalogue,
+        discovery,
+        trade,
     ):
         app.include_router(module.router)
     if settings.env == "development":

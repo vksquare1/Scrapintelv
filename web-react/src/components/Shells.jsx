@@ -33,7 +33,7 @@ export function SiteShell() {
               : <><Link className="button outline" to="/login">{t('signIn')}</Link><Link className="button primary" to="/register">{t('registerShort')}</Link></>}
           </div>
         </div>
-        <nav className="site-nav" aria-label={t('menu')}>{SITE_TABS.map(tab => <NavLink key={tab} end to={sitePath(tab)}>{t(tab)}</NavLink>)}</nav>
+        <nav className="site-nav" aria-label={t('menu')}>{['marketplace', 'requirements', 'quality', 'trade', ...SITE_TABS.filter(tab => !['quality', 'trade'].includes(tab))].map(tab => <NavLink key={tab} end to={sitePath(tab)}>{t(tab === 'requirements' ? 'buyerRequirements' : tab)}</NavLink>)}</nav>
       </header>
       <main id="main" tabIndex={-1} className="site-main"><Outlet /></main>
       <footer><div className="wrap footer-grid">
@@ -98,3 +98,4 @@ export function PortalShell({ sidebar, children }) {
     </div>
   );
 }
+
