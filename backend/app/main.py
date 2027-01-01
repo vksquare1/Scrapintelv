@@ -98,7 +98,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/api/health")
     def health(db: Db):
         db.execute(text("SELECT 1 FROM users LIMIT 1"))  # Fails if migrations haven't run.
-        return {"status": "ok", "environment": settings.env, "outbox": settings.env == "development"}
+        return {"status": "ok", "environment": settings.env, "outbox": settings.env == "development",
+                "database": "supabase-sandbox" if settings.database_dsn else "sqlite"}
 
     for module in (
         auth,
@@ -138,3 +139,4 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return FileResponse(build / "index.html", headers={"Cache-Control": "no-cache"})
 
     return app
+

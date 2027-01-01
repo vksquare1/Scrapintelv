@@ -53,6 +53,8 @@ def _stamp() -> str:
 
 def create(settings: Settings, folder: Path | None = None) -> tuple[Path, int]:
     """Returns the file and how many photos had no file on disk."""
+    if settings.database_dsn:
+        raise BackupError("SQLite backup is unavailable for the Supabase sandbox.")
     if not settings.database_path.is_file():
         raise BackupError(f"There is no database at {settings.database_path}.")
     folder = folder or settings.database_path.parent / "backups"
@@ -121,6 +123,8 @@ def _deleted_accounts(path: Path) -> set[str]:
 
 def restore(settings: Settings, source: Path, migrate) -> tuple[Path | None, list[str]]:
     """Returns where the replaced data went, and emails of deleted accounts that the backup brought back."""
+    if settings.database_dsn:
+        raise BackupError("SQLite restore is unavailable for the Supabase sandbox.")
     with lock(settings):
         _check_archive(source)
         data = settings.database_path.parent
@@ -175,3 +179,4 @@ def _swap(settings: Settings, work: Path) -> Path | None:
             aside.rmdir()
         raise BackupError(f"Nothing was changed, because a file is in use: {exc}") from exc
     return aside
+
