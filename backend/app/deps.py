@@ -38,6 +38,8 @@ def optional_user(request: Request, db: Db, settings: Config) -> User | None:
     if not found:
         return None
     user, record = found
+    if settings.env == "pilot" and user.email not in settings.pilot_allowed_emails:
+        return None  # An invite removed by the operator revokes access immediately.
     if request.method not in ("GET", "HEAD"):
         sent = request.headers.get("x-csrf-token", "")
         if not hmac.compare_digest(sent.encode(), csrf_token(token).encode()):

@@ -1,0 +1,19 @@
+# Website positioning, isolated demo and account pilot (V16 follow-up)
+
+## Scope and boundaries
+- Keep the existing React/FastAPI B2B design and product architecture. Home, Features and How it works are the first three navigation items; domain pages follow, with Enter Demo last. Login and Register remain in the website header.
+- Germany to India; copper 740400, aluminium 760200, zinc 790200 only. Discovery, consent-based contact release, negotiated commodity terms outside ScrapIntel, paid optional inspection and market intelligence. No commodity payment, freight, customs or title transfer on the platform. Inspection is evidence of a declared lot within a bounded scope, not a guarantee of all material.
+- The isolated browser demo has local, explicitly fictional data and no account, marketplace or payment write calls. It has separate buyer/seller/inspector/admin role navigation and a coordinated sample inspection with report release. Its reset does not delete accounts/database records. Real authenticated role workspaces remain separate and server-authorized.
+- Published historical Germany-reporter annual trade snapshot 2021–2025 is stored as data with source per observation (WITS/UN Comtrade, HS H0, raw nominal USD and kg). 2025 zinc unavailable is null, not zero. Historical trade is not a scrap price index, stock volume, or real-time feed. The separate monthly API retains its manual reported-data import path. Currency conversion does not rewrite source USD values.
+- A real-email workflow is implemented for a separately approved, invitation-only pilot; see EMAIL_PILOT.md. Admin approval remains necessary for restricted business actions. Public demo never collects real registrations or emits external emails.
+
+## Hosting and rollout gates
+The public Vercel frontend routes /api to the existing Render host. During this change its health endpoint identified an older demo backend, and new public endpoints were not available. The previously configured origin was scrapintelv.vercel.app, not scrapintel-nexora-demo.vercel.app. An origin check rejection must not be bypassed. For live login/registration, the backend operator must deploy a compatible version with canonical origin and exact proxy configuration, run migrations, and configure/verify the selected SMTP sender and persistent pilot storage. The existing restricted Supabase shared sandbox is test-only and must not be repurposed as a real signup database. Remote migrations and credentials require separate authorized operator configuration. No real payment, paid service, new video/audio, or external mail is activated by these source changes.
+
+## V4 gate evidence
+Gates remain subject to the full V4 acceptance checklist: local UI, account, domain workflow and migration tests supply engineering evidence, not proof of production readiness. CI on the documented runtime, deployment commit verification, remote backend/DB migration evidence, real invited inbox delivery, permission isolation, security/operational review and legal/data retention sign-off are required before production. Live registry, payment and market-feed connectors are not represented as connected.
+
+## Local verification record, 2027-01-01
+- Exact frontend: `npm test` 8/8; `npm run build` passed (bundle size advisory only).
+- Independent backend regression: 187 passed, six dependency deprecation warnings. Test environment had Python 3.12 instead of target 3.14; QA-copy-only compatibility shims for baseline syntax were applied, not included in the release. Separate targeted account/pilot/Supabase guard test run: 66 passed; Ruff check and formatting passed for changed backend files.
+- Browser workflow suite was prepared, but the local Chromium executable was unavailable; CI on Python 3.14 and Google Chrome is still required. SMTP tests use mocks; no external email or remote database writes occurred.

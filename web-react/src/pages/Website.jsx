@@ -3,39 +3,43 @@ import { Button } from '../components/ui.jsx';
 import { useAuth } from '../lib/auth.jsx';
 import { usePrefs } from '../lib/prefs.jsx';
 
-import { TradeData, TradeSummary } from './TradeData.jsx';
+import { TradeData } from './TradeData.jsx';
 import { LatestDiscovery } from './Discovery.jsx';
 
-export const SITE_TABS = ['home', 'how', 'guide', 'quality', 'intel', 'pricing', 'trade', 'videos', 'legal'];
+export const SITE_TABS = ['home', 'features', 'how', 'guide', 'quality', 'intel', 'pricing', 'trade', 'videos', 'legal'];
 const asset = name => `/assets/${name}`;
 // `level` follows the heading above the card, so the outline has no gaps.
 const Card = ({ title, level: Title = 'h3', children }) => <article className="card"><Title className="card-title">{title}</Title>{children}</article>;
 
 // Pictures and texts exist for these metals. Others are shown with their name and HS code.
 const SHORT = { Zinc: ['asset-01.jpg', 'zincShort'], Aluminium: ['asset-02.jpg', 'alShort'], Copper: ['asset-03.jpg', 'cuShort'] };
+const DEMO_METALS = [{code:'Copper',hs:'7404'},{code:'Aluminium',hs:'7602'},{code:'Zinc',hs:'7902'}];
 const LONG = { Zinc: ['asset-04.jpg', 'zincText'], Aluminium: ['asset-05.jpg', 'alText'], Copper: ['asset-06.jpg', 'copperText'] };
 
 function Home() {
-  const { t, corridor, fees, metal, metals, money } = usePrefs();
+  const { t, corridor, fees, metals, money } = usePrefs();
+  const visibleMetals = metals.length ? metals.filter(m=>m.code in SHORT) : DEMO_METALS;
+  const metal = code => t('annualMetal'+code);
   const navigate = useNavigate();
   return (
     <>
       <section className="hero"><div className="hero-inner"><div>
         <div className="eyebrow">{corridor}</div>
-        <h1>{t('marketHero')}</h1><p>{t('subtitle')}</p>
+        <h1>{t('marketHero')}</h1><p className="positioning">{t('homePositioning')}</p><p>{t('homePromise')}</p>
         <div className="pillrow">{['sellerDiscovery', 'optionalIntel', 'beforeDispatch'].map(k => <span className="pill" key={k}>✓ {t(k)}</span>)}</div>
-        <div className="hero-actions"><Link className="button primary" to="/marketplace">{t('browseMarketplace')}</Link><Link className="button" to="/login">{t('signIn')}</Link><Button primary onClick={() => navigate('/register?role=buyer')}>{t('buyerRegister')}</Button><Button onClick={() => navigate('/register?role=seller')}>{t('sellerRegister')}</Button></div>
+        <div className="hero-actions"><Link className="button primary" to="/marketplace">{t('browseMarketplace')}</Link><Link className="button hero-secondary" to="/features">{t('exploreFeatures')}</Link></div>
       </div><div className="heroimg"><img src={asset('asset-00.jpg')} alt={corridor} /></div></div></section>
-      <section className="section"><div className="wrap"><form className="row" onSubmit={e => {e.preventDefault(); navigate('/marketplace?q=' + encodeURIComponent(new FormData(e.currentTarget).get('q')));}}><label>{t('search')} <input type="search" name="q" maxLength={100} placeholder={t('marketSearch')} /></label><Button primary type="submit">{t('search')}</Button></form><TradeSummary /></div></section>
-      <LatestDiscovery />
       <div className="trustbar"><div className="wrap trustgrid">
         {[['⇄', 'connectShort', t('registeredParties')], ['✓', 'inspectShort', `${money(fees?.inspection_fee_cents)} / ${t('visit')}`], ['▥', 'informShort', t('intel')], ['↔', 'negotiate', t('directOutside')], ['◇', 'transparent', t('noScrapPayment')]].map(([icon, label, detail]) =>
           <div className="trustitem" key={label}><span className="iconbox" aria-hidden="true">{icon}</span><div><strong>{t(label)}</strong><span>{detail}</span></div></div>)}
       </div></div>
-      <section className="section"><div className="wrap split">
+      <Section><div className="crumb">{t('homeProblemLabel')}</div><h2>{t('homeProblem')}</h2><p className="lead">{t('homeProblemText')}</p><div className="grid3">
+        {[['benefitDiscovery','benefitDiscoveryText'],['benefitEvidence','benefitEvidenceText'],['benefitControl','benefitControlText']].map(([title, detail]) => <Card title={t(title)} key={title}><p>{t(detail)}</p></Card>)}
+      </div></Section>
+      <section className="section alt"><div className="wrap split">
         <div><div className="crumb">{t('whyCorridor')}</div><h2>{t('goal')}</h2><p className="lead">{t('goalText')}</p><div className="callout"><strong>{t('threeMetals')}</strong><p>{t('focusedText')}</p></div></div>
         <div><div className="crumb">{t('threeMetals')}</div><h2>{t('focusedStart')}</h2><div className="grid3 metal-mini">
-          {metals.map(({ code, hs }) => {
+          {visibleMetals.map(({ code, hs }) => {
             const [photo, text] = SHORT[code] ?? [];
             return <Card title={metal(code)} key={code}>{photo && <img src={asset(photo)} alt={metal(code)} />}<p>{text ? t(text) : `HS ${hs}`}</p></Card>;
           })}
@@ -44,8 +48,10 @@ function Home() {
       <section className="section alt"><div className="wrap"><div className="crumb">{t('operatingModel')}</div><h2>{t('dealTrust')}</h2><div className="grid3">
         {[['find', 'discoverText'], ['connect', 'contactText'], ['inspect', 'inspectionText']].map(([title, detail]) => <Card title={t(title)} key={title}><p>{t(detail)}</p></Card>)}
       </div><Boundary /></div></section>
-      <Section><div className="crumb">{t('startHere')}</div><h2>{t('chooseSide')}</h2><div className="grid3">{['buyer', 'seller', 'inspector'].map(role =>
-        <Card title={t(role)} key={role}><p>{t(`${role}Desc`)}</p><Button primary onClick={() => navigate(`/register?role=${role}`)}>{t(`${role}Register`)}</Button></Card>)}</div></Section>
+      <Section><div className="headrow"><div><h2>{t('browseMarketplace')}</h2><p>{t('publicIntro')}</p></div><Link className="button" to="/marketplace">{t('view')}</Link></div><form className="row" onSubmit={e => {e.preventDefault(); navigate('/marketplace?q=' + encodeURIComponent(new FormData(e.currentTarget).get('q')));}}><label>{t('search')} <input type="search" name="q" maxLength={100} placeholder={t('marketSearch')} /></label><Button primary type="submit">{t('search')}</Button></form></Section>
+      <LatestDiscovery />
+      <Section alt><div className="crumb">{t('startHere')}</div><h2>{t('chooseSide')}</h2><div className="grid3">{['buyer', 'seller', 'inspector'].map(role =>
+        <Card title={t(role)} key={role}><p>{t(`${role}Desc`)}</p></Card>)}</div><div className="callout row between"><div><h2>{t('demoWorkspace')}</h2><p>{t('demoSample')}</p></div><Link className="button primary" to="/demo">{t('enterDemo')}</Link></div></Section>
     </>
   );
 }
@@ -64,8 +70,10 @@ function NoGuarantee() {
 }
 
 function MetalCards({ level: Title = 'h2' }) {
-  const { t, metal, metals } = usePrefs();
-  return <div className="grid3 metal-guide">{metals.map(({ code, hs }) => {
+  const { t, metals } = usePrefs();
+  const visibleMetals = metals.length ? metals.filter(m=>m.code in LONG) : DEMO_METALS;
+  const metal = code => t('annualMetal'+code);
+  return <div className="grid3 metal-guide">{visibleMetals.map(({ code, hs }) => {
     const [photo, text] = LONG[code] ?? [];
     return <article className="card metal-card" key={code}>{photo && <img src={asset(photo)} alt={metal(code)} />}<div className="cardbody"><span className="chip">HS {hs}</span><Title className="card-title">{metal(code)}</Title>{text && <p>{t(text)}</p>}</div></article>;
   })}</div>;
@@ -75,7 +83,20 @@ function Start({ primary = true }) {
   const { t } = usePrefs();
   const { user } = useAuth();
   const navigate = useNavigate();
-  return <Button primary={primary} onClick={() => navigate(user ? '/app' : '/register')}>{t(user ? 'myWorkspace' : 'getStarted')}</Button>;
+  return <Button primary={primary} onClick={() => navigate(user ? '/app' : '/demo')}>{t(user ? 'myWorkspace' : 'enterDemo')}</Button>;
+}
+
+function Features() {
+  const { t } = usePrefs();
+  const pillars = [
+    ['featureDiscovery', 'featureDiscoveryText', '/marketplace', 'marketplace'],
+    ['featureMatching', 'featureMatchingText', '/requirements', 'buyerRequirements'],
+    ['featureInspection', 'featureInspectionText', '/quality', 'quality'],
+    ['featureIntel', 'featureIntelText', '/intel', 'intel'],
+  ];
+  return <Section><div className="grid feature-grid">{pillars.map(([title, detail, path, label]) => <article key={title} className="card feature-card">
+    <h2 className="card-title">{t(title)}</h2><p>{t(detail)}</p><Link className="button" to={path}>{t(label)}</Link>
+  </article>)}</div><Panel title={t('roleFeatures')}><div className="grid">{['buyer','seller','inspector','admin'].map(role => <Card title={t(role)} key={role}><p>{t(`${role}FeatureText`)}</p></Card>)}</div><div className="row feature-actions"><Link className="button primary" to="/demo">{t('enterDemo')}</Link><Link className="button" to="/how">{t('how')}</Link></div></Panel><Boundary /></Section>;
 }
 
 function How() {
@@ -160,6 +181,7 @@ function Legal() {
 
 // Page: [content, title, introduction]
 const PAGES = {
+  features: [Features, 'featuresTitle', 'featuresIntro'],
   how: [How, 'workflowTitle', 'contactText'],
   guide: [Guide, 'materialTitle', 'materialIntro'],
   quality: [Quality, 'qualityTitle', 'qualityIntro'],

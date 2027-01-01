@@ -28,6 +28,8 @@ def _set_cookie(response: Response, settings: Config, token: str) -> None:
 
 def _limit_email(request: Request, settings: Config, email: str) -> None:
     """Stops one mailbox from being flooded. Counts unknown emails too, so a refusal reveals nothing."""
+    if settings.env == "pilot" and email not in settings.pilot_allowed_emails:
+        raise AppError(403, "pilotInviteRequired")
     if settings.rate_limits:
         request.app.state.limiter.check(f"mail|{email}", 5, 900)
 
@@ -46,7 +48,7 @@ def resend_verification(data: EmailInput, request: Request, db: Db, settings: Co
     return Ok()
 
 
-@router.post("/verify-email", dependencies=[limit("token", 30, 900)])
+@router.post("/verify-email", dependencies=[CLOSED, limit("token", 30, 900)])
 def verify_email(data: TokenPasswordInput, db: Db) -> Ok:
     accounts.confirm_email(db, data.token, data.password)
     return Ok()
@@ -54,6 +56,10 @@ def verify_email(data: TokenPasswordInput, db: Db) -> Ok:
 
 @router.post("/login", dependencies=[limit("login", 30, 60)])
 def login(data: LoginInput, response: Response, db: Db, settings: Config, ip: Ip) -> SessionOut:
+    if settings.env == "pilot" and data.email not in settings.pilot_allowed_emails:
+        raise AppError(401, "wrongCredentials")
+    if settings.env == "demo" and not data.email.endswith("@demo.example.com"):
+        raise AppError(401, "wrongCredentials")
     user, token = accounts.sign_in(db, settings, data.email, data.password, ip)
     _set_cookie(response, settings, token)
     return SessionOut(user=UserOut.of(user), csrf=csrf_token(token))
@@ -82,7 +88,7 @@ def forgot_password(data: EmailInput, request: Request, db: Db, settings: Config
     return Ok()
 
 
-@router.post("/reset-password", dependencies=[limit("token", 30, 900)])
+@router.post("/reset-password", dependencies=[CLOSED, limit("token", 30, 900)])
 def reset_password(data: TokenPasswordInput, db: Db, settings: Config, ip: Ip) -> Ok:
     accounts.reset_password(db, settings, data.token, data.password, ip)
     return Ok()

@@ -126,6 +126,15 @@ class OutboxEmail(Base):
     subject: Mapped[str] = mapped_column(String(200))
     body: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now, index=True)
+    delivery_state: Mapped[str] = mapped_column(String(20), default="pending", server_default="pending")
+    delivery_attempts: Mapped[int] = mapped_column(default=0, server_default=text("0"))
+    next_attempt_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    lease_until: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    delivered_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    # A short internal category, never provider response text containing the recipient or credentials.
+    last_error: Mapped[str | None] = mapped_column(String(32))
+
+    __table_args__ = (Index("ix_email_outbox_delivery", "delivery_state", "next_attempt_at", "lease_until"),)
 
 
 class AuditEntry(Base):

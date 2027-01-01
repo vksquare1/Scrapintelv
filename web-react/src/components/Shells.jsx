@@ -3,7 +3,6 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { useAuth } from '../lib/auth.jsx';
 import { usePrefs } from '../lib/prefs.jsx';
 import { usePageChange } from '../lib/usePageChange.js';
-import { SITE_TABS } from '../pages/Website.jsx';
 import { Button, PrefSelect } from './ui.jsx';
 
 /** Shared by the website and the portal: the skip link and what happens when the page changes. */
@@ -14,6 +13,8 @@ export function PageChange() {
 }
 
 const sitePath = tab => (tab === 'home' ? '/' : `/${tab}`);
+const SITE_NAVIGATION = ['home', 'features', 'how', 'marketplace', 'requirements', 'quality', 'intel', 'guide', 'trade', 'pricing', 'videos', 'legal', 'demo'];
+const navLabel = tab => ({ requirements: 'buyerRequirements', demo: 'enterDemo' })[tab] || tab;
 const Simulated = () => <span className="demo-indicator"><i />{usePrefs().t('localBuild')}</span>;
 const Preferences = () => <><PrefSelect name="lang" /><PrefSelect name="currency" /><PrefSelect name="theme" /></>;
 
@@ -33,12 +34,12 @@ export function SiteShell() {
               : <><Link className="button outline" to="/login">{t('signIn')}</Link><Link className="button primary" to="/register">{t('registerShort')}</Link></>}
           </div>
         </div>
-        <nav className="site-nav" aria-label={t('menu')}>{['marketplace', 'requirements', 'quality', 'trade', ...SITE_TABS.filter(tab => !['quality', 'trade'].includes(tab))].map(tab => <NavLink key={tab} end to={sitePath(tab)}>{t(tab === 'requirements' ? 'buyerRequirements' : tab)}</NavLink>)}</nav>
+        <nav className="site-nav" aria-label={t('menu')}>{SITE_NAVIGATION.map(tab => <NavLink key={tab} end={tab !== 'marketplace'} to={sitePath(tab)} className={({ isActive }) => [isActive ? 'active' : '', tab === 'demo' ? 'demo-nav-cta' : ''].filter(Boolean).join(' ')}>{t(navLabel(tab))}</NavLink>)}</nav>
       </header>
       <main id="main" tabIndex={-1} className="site-main"><Outlet /></main>
       <footer><div className="wrap footer-grid">
         <div><div className="footer-brand">♻ ScrapIntel</div><p>{t('subtitle')}</p><Simulated /></div>
-        <div><h2>{t('chooseSide')}</h2>{['buyer', 'seller', 'inspector'].map(role => <Link key={role} to={`/register?role=${role}`}>{t(`${role}Register`)}</Link>)}</div>
+        <div><h2>{t('features')}</h2>{['features', 'how', 'quality', 'demo'].map(tab => <Link key={tab} to={sitePath(tab)}>{t(navLabel(tab))}</Link>)}</div>
         <div><h2>{t('menu')}</h2>{['guide', 'pricing', 'legal'].map(tab => <Link key={tab} to={sitePath(tab)}>{t(tab)}</Link>)}</div>
       </div></footer>
     </>
