@@ -19,25 +19,58 @@ function AuthPage({ title, intro, children, wide }) {
 const LoginLink = () => <Link to="/login">{usePrefs().t('signIn')}</Link>;
 
 function useHealth() {
-  const [health, setHealth] = useState(null);
-  useEffect(() => { api('/health').then(setHealth, () => {}); }, []);
-  return health;
+  const [state, setState] = useState({ status: 'loading', health: null });
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let active = true;
+    api('/health').then(health => {
+      if (active) {
+        const valid = health && ['development', 'test', 'demo', 'pilot'].includes(health.environment);
+        setState(valid ? { status: 'ready', health } : { status: 'failed', health: null });
+      }
+    }, () => {
+      if (active) setState({ status: 'failed', health: null });
+    });
+    return () => { active = false; };
+  }, [attempt]);
+  return { ...state, retry: () => { setState({ status: 'loading', health: null }); setAttempt(n => n + 1); } };
 }
 
-/** The public demo has fixed accounts, so there is nothing to register or to reset. */
+/** The public demo has fixed accounts, never collect a real registration there. */
 function DemoClosed({ title }) {
   const { t } = usePrefs();
-  return <AuthPage title={title} intro={t('demoClosed')}><p><LoginLink /></p><Link className="button" to="/demo">{t('enterDemo')}</Link></AuthPage>;
+  return <AuthPage title={title} intro={t('registrationUnavailable')}><p><LoginLink /></p><Link className="button" to="/demo">{t('enterDemo')}</Link></AuthPage>;
 }
 
-/** Emails are not really sent yet, so in development point to where they are kept. */
-function CheckEmail({ email }) {
+function HealthGate({ title, state }) {
   const { t } = usePrefs();
-  const outbox = useHealth()?.outbox;
+  return <AuthPage title={title}>
+    {state.status === 'loading' ? <p role="status">{t('loading')}</p> : <>
+      <p className="form-error" role="alert">{t('authStatusUnavailable')}</p>
+      <Button onClick={state.retry}>{t('tryAgain')}</Button>
+      <p><Link to="/demo">{t('enterDemo')}</Link></p>
+    </>}
+  </AuthPage>;
+}
+
+/** SMTP acceptance is queued, not proof of delivery. The local outbox remains explicitly local. */
+function CheckEmail({ email, health, purpose = 'verify' }) {
+  const { t } = usePrefs();
+  const [resent, setResent] = useState(false);
+  const resend = useForm(async () => {
+    await post(purpose === 'verify' ? 'resend-verification' : 'forgot-password', { email });
+    setResent(true);
+  });
   return (
     <AuthPage title={t('checkEmail')}>
-      <p>{t('checkEmailText')} <strong>{email}</strong></p>
-      {outbox && <div className="callout"><p>{t('outboxText')}</p><Link to="/outbox">{t('openOutbox')}</Link></div>}
+      <p>{health?.mail_mode === 'smtp' ? t('realEmailQueued') : t('checkEmailText')} <strong>{email}</strong></p>
+      {health?.outbox && <div className="callout"><p>{t('outboxText')}</p><Link to="/outbox">{t('openOutbox')}</Link></div>}
+      {health?.mail_mode === 'smtp' && <p className="muted">{t('queuedEmailHelp')}</p>}
+      <form className="form-stack" onSubmit={resend.onSubmit}>
+        {resent && <div className="callout" role="status">{t('resendSent')}</div>}
+        <FormError form={resend} />
+        <Button type="submit" disabled={resend.busy}>{t(purpose === 'verify' ? 'resend' : 'sendLink')}</Button>
+      </form>
       <p><LoginLink /></p>
     </AuthPage>
   );
@@ -82,12 +115,14 @@ export function Register() {
     setSentTo(data.email);
   });
   const wanted = params.get('role');
-  const demo = useHealth()?.environment === 'demo';
+  const service = useHealth();
   if (user) return <Navigate to="/app" replace />;
-  if (demo) return <DemoClosed title={t('createAccount')} />;
-  if (sentTo) return <CheckEmail email={sentTo} />;
+  if (service.status !== 'ready') return <HealthGate title={t('createAccount')} state={service} />;
+  const health = service.health;
+  if (health.registration_open === false || health.environment === 'demo') return <DemoClosed title={t('createAccount')} />;
+  if (sentTo) return <CheckEmail email={sentTo} health={health} />;
   return (
-    <AuthPage title={t('createAccount')} wide>
+    <AuthPage title={t('createAccount')} intro={health.environment === 'pilot' ? t('pilotRegistration') : undefined} wide>
       <div className="row"><LoginLink /><Link className="button" to="/demo">{t('enterDemo')}</Link></div>
       <form className="form-grid" onSubmit={form.onSubmit}>
         <Field form={form} name="role" label={t('iAmA')} as="select" key={wanted} defaultValue={['seller', 'inspector'].includes(wanted) ? wanted : 'buyer'}>
@@ -116,10 +151,13 @@ export function Login() {
     await post('resend-verification', { email });
     setSentTo(email);
   });
-  if (user) return <Navigate to={state?.from || '/app'} replace />;
-  if (sentTo) return <CheckEmail email={sentTo} />;
+  const service = useHealth();
+  if (user) return <Navigate to={state?.from?.startsWith('/app/') ? state.from : '/app'} replace />;
+  if (service.status !== 'ready') return <HealthGate title={t('signIn')} state={service} />;
+  const health = service.health;
+  if (sentTo) return <CheckEmail email={sentTo} health={health} />;
   return (
-    <AuthPage title={t('signIn')}>
+    <AuthPage title={t('signIn')} intro={health.environment === 'demo' ? t('demoSignInNotice') : health.environment === 'pilot' ? t('pilotRegistration') : undefined}>
       <div className="row"><Link className="button" to="/register">{t('registerShort')}</Link><Link className="button" to="/demo">{t('enterDemo')}</Link></div>
       {state?.message && <div className="callout" role="status">{t(state.message)}</div>}
       <form className="form-stack" onSubmit={form.onSubmit}>
@@ -142,9 +180,11 @@ export function ForgotPassword() {
     await post('forgot-password', data);
     setSentTo(data.email);
   });
-  const demo = useHealth()?.environment === 'demo';
-  if (demo) return <DemoClosed title={t('forgotPassword')} />;
-  if (sentTo) return <CheckEmail email={sentTo} />;
+  const service = useHealth();
+  if (service.status !== 'ready') return <HealthGate title={t('forgotPassword')} state={service} />;
+  const health = service.health;
+  if (health.registration_open === false || health.environment === 'demo') return <DemoClosed title={t('forgotPassword')} />;
+  if (sentTo) return <CheckEmail email={sentTo} health={health} purpose="reset" />;
   return (
     <AuthPage title={t('forgotPassword')} intro={t('forgotIntro')}>
       <form className="form-stack" onSubmit={form.onSubmit}>
@@ -228,4 +268,5 @@ export function Outbox() {
     </AuthPage>
   );
 }
+
 

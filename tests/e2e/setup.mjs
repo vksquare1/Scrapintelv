@@ -85,7 +85,7 @@ export async function start() {
       await new Promise(resolve => setTimeout(resolve, 150));
     }
 
-    const browser = await chromium.launch({ channel: 'chrome' });
+    const browser = await chromium.launch(process.env.SCRAPINTEL_CHROME_PATH ? { executablePath: process.env.SCRAPINTEL_CHROME_PATH } : { channel: 'chrome' });
     stops.push(() => browser.close());
     return { browser, base, devBase, demoPw, stop, serverLog: () => readFileSync(join(folder, 'server.log'), 'utf8') };
   } catch (error) {

@@ -7,7 +7,8 @@ export default async function accounts({ fresh, login, mail, demoPw, ok }) {
   const m = await fresh('member'),
     a = await fresh('admin');
   await m.goto('/');
-  await m.getByRole('button', { name: 'Register as seller' }).first().click();
+  await m.locator('header').getByRole('link', { name: 'Register', exact: true }).click();
+  await m.getByLabel('I am a').selectOption('seller');
   assert.equal(await m.getByLabel('I am a').inputValue(), 'seller');
   const fill = async o => {
     for (const [k, v] of Object.entries(o)) await m.getByLabel(k, { exact: true }).fill(v);
@@ -117,3 +118,4 @@ export default async function accounts({ fresh, login, mail, demoPw, ok }) {
   await m.getByText('Your account is approved').waitFor();
   ok('forgot and reset');
 }
+

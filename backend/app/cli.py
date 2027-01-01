@@ -93,6 +93,8 @@ def create_admin(settings: Settings, email: str, name: str) -> None:
     email = email.strip().lower()
     if not EMAIL.fullmatch(email):
         sys.exit("That is not a valid email address.")
+    if settings.env == "pilot" and email not in settings.pilot_allowed_emails:
+        sys.exit("The pilot administrator must be on the approved email list.")
     password = getpass.getpass("Password (at least 10 characters): ")
     if password != getpass.getpass("Repeat password: "):
         sys.exit("The passwords don't match.")

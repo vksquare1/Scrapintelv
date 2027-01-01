@@ -60,11 +60,9 @@ export function LatestDiscovery() {
   const requirements = useDiscovery('/public/requirements');
   return <section className="section"><div className="wrap">
     <div className="headrow"><h2>{t('latestLots')}</h2><Link to="/marketplace" className="button">{t('browseMarketplace')}</Link></div>
-    <Result state={lots}>{data => <div className="listing-grid">{data.items.slice(0, 3).map(lot => <LotCard lot={lot} key={lot.id} />)}</div>}</Result>
-    <p><Link className="button primary" to="/register?role=seller">{t('listYourScrap')}</Link></p>
-    <div className="headrow"><h2>{t('buyerRequirements')}</h2><Link className="button" to="/requirements">{t('view')}</Link></div>
-    <Result state={requirements} empty="requirementsEmpty">{data => <div className="listing-grid">{data.items.slice(0, 3).map(item => <RequirementCard key={item.id} item={item} />)}</div>}</Result>
-    <p><Link className="button" to="/app/requirements">{t('postRequirement')}</Link></p>
+    <Result state={lots.error === 'notFound' ? {...lots,error:'publicDiscoveryUnavailable'} : lots}>{data => <div className="listing-grid">{data.items.slice(0, 3).map(lot => <LotCard lot={lot} key={lot.id} />)}</div>}</Result>
+    <div className="headrow discovery-next"><h2>{t('buyerRequirements')}</h2><Link className="button" to="/requirements">{t('view')}</Link></div>
+    <Result state={requirements.error === 'notFound' ? {...requirements,error:'publicDiscoveryUnavailable'} : requirements} empty="requirementsEmpty">{data => <div className="listing-grid">{data.items.slice(0, 3).map(item => <RequirementCard key={item.id} item={item} />)}</div>}</Result>
   </div></section>;
 }
 
@@ -93,7 +91,7 @@ export function Marketplace() {
       <select aria-label={t('sort')} value={query.get('sort')} onChange={e => change('sort',e.target.value)}>{['newest','low','high'].map(s => <option key={s} value={s}>{s === 'newest' ? t('newest') : t(s)}</option>)}</select>
       <Button onClick={state.retry}>{t('refresh')}</Button>
     </div>
-    <Result state={state}>{data => <><div className="listing-grid">{data.items.map(lot => <LotCard lot={lot} key={lot.id} />)}</div><Pagination data={data} change={p => change('page',String(p))} /></>}</Result>
+    <Result state={state.error === 'notFound' ? {...state,error:'publicDiscoveryUnavailable'} : state}>{data => <><div className="listing-grid">{data.items.map(lot => <LotCard lot={lot} key={lot.id} />)}</div><Pagination data={data} change={p => change('page',String(p))} /></>}</Result>
     <p><Link className="button primary" to="/register?role=seller">{t('listYourScrap')}</Link></p>
   </div></section>;
 }
@@ -110,7 +108,7 @@ export function PublicRequirements() {
   const state = useDiscovery(`/public/requirements?page=${page}`);
   return <section className="section"><div className="wrap"><h1>{t('buyerRequirements')}</h1>
     <p><Link className="button primary" to="/app/requirements">{t('postRequirement')}</Link></p>
-    <Result state={state} empty="requirementsEmpty">{data => <><div className="listing-grid">{data.items.map(item => <RequirementCard key={item.id} item={item} />)}</div><Pagination data={data} change={p => setParams({page:String(p)})} /></>}</Result>
+    <Result state={state.error === 'notFound' ? {...state,error:'publicDiscoveryUnavailable'} : state} empty="requirementsEmpty">{data => <><div className="listing-grid">{data.items.map(item => <RequirementCard key={item.id} item={item} />)}</div><Pagination data={data} change={p => setParams({page:String(p)})} /></>}</Result>
   </div></section>;
 }
 

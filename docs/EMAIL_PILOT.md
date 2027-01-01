@@ -1,0 +1,23 @@
+# ScrapIntel account and transactional email pilot
+
+## What works in code
+
+- The existing signup validates role, email, phone, company and password. A server-generated, expiring, single-use verification token is stored by hash; confirmation requires the signup password. Resend invalidates prior verification links. Admin is never self-registered.
+- Successful email confirmation allows login into the selected role's workspace. The account is initially **pending business review**; only an approved administrator may enable restricted operational actions. This prevents unvetted users claiming approved seller/inspector access. Logout, password reset and revocation remain server-side.
+- Public demo remains **fictional**: fixed demo accounts only; signup, reset and mail token redemption closed. Use the independent demo role experience without sharing real credentials.
+- Local engineering continues with an explicit loopback-only fake outbox. Nothing is sent to external inboxes in local/demo/test mode.
+- A new opt-in invitation-only pilot supports actual SMTP mail. The transaction writes the existing outbox; the worker claims jobs, releases DB lock before SMTP, uses mandatory verified TLS (465/587), authenticates and retries failures. Attempts, lease/result, timestamps and redacted category are durable. Replaced/expired verification tokens and non-invited recipients are suppressed. After successful or terminal delivery, the message body is removed. SMTP can duplicate delivery after process failure; one-time verification tokens and a stable Message-ID prevent duplicate account activation.
+
+## Operator prerequisites (not configured by code deployment)
+
+1. Approve bounded invited identity testing and the pilot's privacy/data retention terms. Do not collect customer documents or real commercial records. The separate public demo remains open and safe.
+2. Provide an **independent** pilot HTTPS frontend and backend service. Point /api proxy only at that pilot backend and set canonical `SCRAPINTEL_PUBLIC_URL` to its exact HTTPS origin. Different public URLs require explicit review; do not broaden CSRF origin policy or enable CORS.
+3. Configure and verify a sender/domain with a chosen transactional SMTP service (review costs, DNS, authentication, provider/region and privacy terms first). Add credentials to the pilot hosting server's secret environment, **never** GitHub, browser code, logs, or chat. SMTP egress on 465/587 must be supported by the selected host; some free hosts block SMTP.
+4. Provision a private, persistent mounted volume for a fresh pilot SQLite store. It must not be the public demo database, a default fixture path or the existing Supabase test project. This is intentionally a small bounded pilot, not production-scale managed storage. Configure retention, backup/recovery and access control.
+5. In that server only, configure the optional pilot variables shown in `backend/.env.example`. Include only the exact, operator-approved test mailboxes; include the intended administrator. Create that administrator through the existing interactive CLI `python -m app.cli create-admin --email ...` using a securely chosen password. No demo user seeding. Apply Alembic migration 0009 before serving. Existing demo/local DBs may migrate safely, but never activate SMTP.
+6. Confirm the live `/api/health` shows pilot, registration open and SMTP configured. This signal is configuration only, not proof of delivery. Use an invited email to register, observe an actual inbox verification email, open the exact pilot link, confirm, sign in, review the application through the administrator, then inspect the role-specific workspace. Repeat for buyer, seller and inspector.
+7. Test a disallowed email; wrong password; expired and replaced token; lost-password recovery; revoked invite; rejected application. Verify mail delivery in the provider and inspect nonsensitive delivery status operationally. Stop pilot after tests and review retention/backup.
+
+## Explicit remaining limitations
+
+No hosted SMTP connection, sender verification, real credentials or paid service is provisioned. Hosted demo registration remains closed by design until a separated approved pilot exists. The existing managed PostgreSQL sandbox remains test-only, with separate migration/credential gates. Production start is blocked; payment, subscription, privacy, managed storage, observability and legal review gates are not signed off. Email content remains English (website controls are EN/DE/HI). A TLS sender acceptance does not guarantee inbox delivery. SMTP retry delivery is at least once, not exactly once. Completed verification/SMTP code is not an assertion of a real delivered email.

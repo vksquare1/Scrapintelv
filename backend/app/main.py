@@ -2,6 +2,7 @@ import logging
 import re
 import time
 from contextlib import asynccontextmanager
+from threading import Event, Thread
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import FileResponse
@@ -9,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import errors, photos
+from . import errors, mail_delivery, photos
 from .config import ROOT, Settings, get_settings
 from .db import Database
 from .deps import Db, approved
@@ -73,8 +74,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        yield
-        app.state.database.engine.dispose()
+        stop, worker = Event(), None
+        if settings.env == "pilot" and settings.mail_mode == "smtp":
+            worker = Thread(
+                target=mail_delivery.run_worker,
+                args=(app.state.database, settings, stop),
+                name="pilot-mail-delivery",
+                daemon=True,
+            )
+            worker.start()
+        try:
+            yield
+        finally:
+            stop.set()
+            if worker:
+                # SMTP operations use finite timeouts; an unfinished claim is recoverable on restart.
+                worker.join(timeout=15)
+            app.state.database.engine.dispose()
 
     app = FastAPI(title="ScrapIntel API", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     app.state.settings = settings
@@ -106,6 +122,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "outbox": settings.env == "development",
             "database": "supabase-sandbox" if settings.database_dsn else "sqlite",
             "shared_sandbox": settings.shared_sandbox,
+            "registration_open": settings.env in ("development", "test", "pilot"),
+            "mail_mode": settings.mail_mode,
         }
 
     for module in (

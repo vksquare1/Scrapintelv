@@ -1,7 +1,9 @@
 import os
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
 from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -9,6 +11,7 @@ from sqlalchemy.engine import make_url
 
 BACKEND = Path(__file__).resolve().parent.parent
 ROOT = BACKEND.parent
+MAILBOX = re.compile(r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
 
 
 class Settings(BaseSettings):
@@ -16,7 +19,7 @@ class Settings(BaseSettings):
         env_prefix="SCRAPINTEL_", env_file=BACKEND / ".env", extra="ignore", hide_input_in_errors=True
     )
 
-    env: Literal["development", "test", "demo", "production"] = "development"
+    env: Literal["development", "test", "demo", "pilot", "production"] = "development"
     host: str = "127.0.0.1"
     port: int = 4183
     database_path: Path = BACKEND / "data" / "scrapintel.db"
@@ -26,7 +29,15 @@ class Settings(BaseSettings):
     allowed_hosts: list[str] = ["127.0.0.1", "localhost"]
     # The Vite dev server proxies /api but keeps the browser's own Origin.
     dev_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
-    mail_mode: Literal["outbox"] = "outbox"
+    mail_mode: Literal["outbox", "smtp"] = "outbox"
+    # Real email only in an explicitly approved, isolated pilot. No public sign-up flood.
+    pilot_approved: bool = False
+    pilot_allowed_emails: list[str] = []
+    smtp_host: str = ""
+    smtp_port: Literal[465, 587] = 587
+    smtp_username: str = ""
+    smtp_password: SecretStr | None = None
+    smtp_from: str = ""
     # The buyer chooses the outcome of a payment; no money moves.
     payment_mode: Literal["simulated"] = "simulated"
 
@@ -51,6 +62,10 @@ class Settings(BaseSettings):
             raise ValueError(
                 "Production start is blocked: no real email or payment provider is configured yet"
             )
+        if self.env == "pilot":
+            return self._safe_pilot()
+        if self.mail_mode != "outbox" or self.pilot_approved or self.pilot_allowed_emails:
+            raise ValueError("Real email and pilot permissions may only be configured in pilot mode")
         if self.shared_sandbox:
             if (
                 self.env != "demo"
@@ -109,6 +124,67 @@ class Settings(BaseSettings):
         self.dev_origins = []
         if own := os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
             self.allowed_hosts = [*self.allowed_hosts, own]
+        return self
+
+    def _safe_pilot(self):
+        # A separate service and a fresh, durable SQLite volume are required. The dedicated
+        # Supabase sandbox and public demo stores must never hold these invited accounts.
+        site = urlsplit(self.public_url)
+        if (
+            site.scheme != "https"
+            or not site.hostname
+            or site.username
+            or site.password
+            or site.path
+            or site.query
+            or site.fragment
+            or site.hostname
+            in {
+                "localhost",
+                "127.0.0.1",
+                "::1",
+                "scrapintelv.vercel.app",
+                "scrapintel-nexora-demo.vercel.app",
+            }
+        ):
+            raise ValueError("The pilot needs its own canonical HTTPS origin, separate from the public demos")
+        # A distinct, operator-provisioned mounted directory is mandatory.
+        path = self.database_path.resolve()
+        if (
+            self.database_dsn
+            or self.shared_sandbox
+            or self.demo_password
+            or self.demo_admin_password
+            or not self.database_path.is_absolute()
+            or path.is_relative_to(BACKEND / "data")
+            or not path.parent.is_dir()
+        ):
+            raise ValueError(
+                "Pilot requires a dedicated, existing durable database directory (not fixture data)"
+            )
+        normalised = list(dict.fromkeys(email.strip().lower() for email in self.pilot_allowed_emails))
+        if (
+            not self.pilot_approved
+            or not normalised
+            or len(normalised) > 100
+            or any(not MAILBOX.fullmatch(email) for email in normalised)
+            or self.mail_mode != "smtp"
+            or not self.smtp_host
+            or not re.fullmatch(r"[A-Za-z0-9.-]+", self.smtp_host)
+            or not self.smtp_username
+            or not self.smtp_password
+            or not self.smtp_password.get_secret_value()
+            or not MAILBOX.fullmatch(self.smtp_from)
+            or not self.rate_limits
+        ):
+            raise ValueError(
+                "Pilot requires approval, invited mailboxes, authenticated TLS SMTP and rate limits"
+            )
+        self.pilot_allowed_emails = normalised
+        self.dev_origins = []
+        if own := os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
+            self.allowed_hosts = [*self.allowed_hosts, own]
+        self.allowed_hosts = [*self.allowed_hosts, site.hostname]
         return self
 
     @property
