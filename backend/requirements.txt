@@ -9,3 +9,4 @@ pydantic-settings==2.16.4
 tzdata==2026.6
 uharfbuzz==0.57.0
 XlsxWriter==3.3.7
+psycopg[binary]==3.3.11

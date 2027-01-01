@@ -65,3 +65,8 @@ npm run backend -- backup --to E:/backups       # somewhere else
 npm run backend -- restore E:/backups/scrapintel-20270104-180000-ab12.zip   # stop the server first
 ```
 A restore checks the file first and moves the current data to `backend/data/replaced-...` instead of deleting it. `docs/OPERATIONS.md` has the details.
+
+
+## Optional Supabase managed PostgreSQL sandbox
+The current FastAPI backend can use the dedicated ScrapIntel Frankfurt Supabase sandbox instead of SQLite.
+Follow [the database setup and acceptance note](docs/SUPABASE.md). Default SQLite and the public demo configuration remain unchanged. No real data, real payments, or production hosting authorized.
