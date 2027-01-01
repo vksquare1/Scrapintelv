@@ -4,6 +4,9 @@ import { AuthProvider } from './lib/auth.jsx';
 import { PrefsProvider, usePrefs } from './lib/prefs.jsx';
 import { ForgotPassword, Login, Outbox, Register, ResetPassword, VerifyEmail } from './pages/Account.jsx';
 import { UnreadProvider } from './lib/unread.jsx';
+import { Marketplace, PublicLotDetail, PublicRequirements } from './pages/Discovery.jsx';
+import Demo from './pages/Demo.jsx';
+import Requirements from './workspace/Requirements.jsx';
 import Website, { SITE_TABS } from './pages/Website.jsx';
 import { BookingDetail, Bookings, BookInspection } from './workspace/Bookings.jsx';
 import { Catalogue } from './workspace/Catalogue.jsx';
@@ -29,6 +32,9 @@ export default function App() {
       <Routes>
         <Route element={<SiteShell />}>
           {SITE_TABS.map(tab => <Route key={tab} path={tab === 'home' ? '/' : `/${tab}`} element={<Website tab={tab} />} />)}
+          <Route path="/marketplace" element={<Marketplace />} />
+          <Route path="/marketplace/:id" element={<PublicLotDetail />} />
+          <Route path="/requirements" element={<PublicRequirements />} />
           <Route path="*" element={<NotFound />} />
         </Route>
         <Route element={<EntryShell />}>
@@ -39,12 +45,14 @@ export default function App() {
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/outbox" element={<Outbox />} />
         </Route>
+        <Route path="/demo" element={<Demo />} />
         <Route path="/app" element={<UnreadProvider><Workspace /></UnreadProvider>}>
           <Route index element={<Overview />} />
           <Route path="applications" element={<RoleOnly admin={<Applications />} />} />
           <Route path="lots" element={<RoleOnly buyer={<MarketLots />} seller={<SellerLots />} admin={<AdminLots />} />} />
           <Route path="lots/new" element={<RoleOnly seller={<LotEditor key="new" />} />} />
           <Route path="lots/:id" element={<RoleOnly seller={<LotEditor key="edit" />} />} />
+          <Route path="requirements" element={<RoleOnly buyer={<Requirements />} seller={<Requirements />} />} />
           <Route path="saved" element={<RoleOnly buyer={<MarketLots key="saved" saved />} />} />
           <Route path="contacts" element={<RoleOnly buyer={<Contacts />} seller={<Contacts />} />} />
           <Route path="book/:lotId" element={<RoleOnly buyer={<BookInspection />} />} />
@@ -67,3 +75,4 @@ export default function App() {
     </BrowserRouter></AuthProvider></PrefsProvider>
   );
 }
+

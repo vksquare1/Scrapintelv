@@ -27,7 +27,7 @@ function useHealth() {
 /** The public demo has fixed accounts, so there is nothing to register or to reset. */
 function DemoClosed({ title }) {
   const { t } = usePrefs();
-  return <AuthPage title={title} intro={t('demoClosed')}><p><LoginLink /></p></AuthPage>;
+  return <AuthPage title={title} intro={t('demoClosed')}><p><LoginLink /></p><Link className="button" to="/demo">{t('enterDemo')}</Link></AuthPage>;
 }
 
 /** Emails are not really sent yet, so in development point to where they are kept. */
@@ -88,6 +88,7 @@ export function Register() {
   if (sentTo) return <CheckEmail email={sentTo} />;
   return (
     <AuthPage title={t('createAccount')} wide>
+      <div className="row"><LoginLink /><Link className="button" to="/demo">{t('enterDemo')}</Link></div>
       <form className="form-grid" onSubmit={form.onSubmit}>
         <Field form={form} name="role" label={t('iAmA')} as="select" key={wanted} defaultValue={['seller', 'inspector'].includes(wanted) ? wanted : 'buyer'}>
           {['buyer', 'seller', 'inspector'].map(role => <option key={role} value={role}>{t(role)}</option>)}
@@ -119,6 +120,7 @@ export function Login() {
   if (sentTo) return <CheckEmail email={sentTo} />;
   return (
     <AuthPage title={t('signIn')}>
+      <div className="row"><Link className="button" to="/register">{t('registerShort')}</Link><Link className="button" to="/demo">{t('enterDemo')}</Link></div>
       {state?.message && <div className="callout" role="status">{t(state.message)}</div>}
       <form className="form-stack" onSubmit={form.onSubmit}>
         <Field form={form} name="email" label={t('email')} type="email" autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} />
@@ -226,3 +228,4 @@ export function Outbox() {
     </AuthPage>
   );
 }
+

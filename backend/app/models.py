@@ -476,3 +476,37 @@ class PrivacyRequest(Base):
     handled_by: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
 
     user: Mapped[User] = relationship(foreign_keys=[user_id])
+
+
+class PublicLot(Base):
+    """Seller explicitly opted this exact lot version into public discovery."""
+
+    __tablename__ = "public_lots"
+
+    lot_id: Mapped[str] = mapped_column(ForeignKey("lots.id", ondelete="CASCADE"), primary_key=True)
+    version: Mapped[int]
+    confirmed_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now)
+
+
+class Requirement(Base):
+    __tablename__ = "buyer_requirements"
+    __table_args__ = (
+        one_of("status", ("open", "paused", "closed")),
+        CheckConstraint("quantity_kg > 0", name="quantity"),
+        Index("ix_requirements_status_updated", "status", "updated_at"),
+        Index("ix_requirements_buyer", "buyer_id"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    buyer_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    metal: Mapped[str] = mapped_column(ForeignKey("metals.code"))
+    grade: Mapped[str] = mapped_column(String(100))
+    quantity_kg: Mapped[int]
+    contamination: Mapped[str] = mapped_column(String(100))
+    destination: Mapped[str] = mapped_column(String(100))
+    needed_by: Mapped[date]
+    target_cents: Mapped[int | None]
+    status: Mapped[str] = mapped_column(String(20), default="open")
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now)
+    version: Mapped[int] = mapped_column(default=1)
+    public: Mapped[bool] = mapped_column(default=False)

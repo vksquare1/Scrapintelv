@@ -22,6 +22,7 @@ from .routers import (
     catalogue,
     contacts,
     dev,
+    discovery,
     exports,
     files,
     intel,
@@ -120,6 +121,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         intel,
         exports,
         catalogue,
+        discovery,
     ):
         app.include_router(module.router)
     if settings.env == "development":

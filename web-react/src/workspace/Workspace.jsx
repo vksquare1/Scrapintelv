@@ -6,8 +6,8 @@ import { usePrefs } from '../lib/prefs.jsx';
 import { useUnread } from '../lib/unread.jsx';
 
 const MODULES = {
-  buyer: [['lots', 'buyerLots', '▤'], ['saved', 'saved', '☆'], ['contacts', 'contacts', '↔'], ['bookings', 'bookings', '✓'], ['reports', 'reports', '▥'], ['intel', 'intel', '◫'], ['payments', 'payments', '€']],
-  seller: [['lots', 'sellerLots', '▤'], ['contacts', 'contacts', '↔'], ['bookings', 'bookings', '✓'], ['reports', 'reports', '▥']],
+  buyer: [['requirements', 'buyerRequirements', '≡'], ['lots', 'buyerLots', '▤'], ['saved', 'saved', '☆'], ['contacts', 'contacts', '↔'], ['bookings', 'bookings', '✓'], ['reports', 'reports', '▥'], ['intel', 'intel', '◫'], ['payments', 'payments', '€']],
+  seller: [['requirements', 'buyerRequirements', '≡'], ['lots', 'sellerLots', '▤'], ['contacts', 'contacts', '↔'], ['bookings', 'bookings', '✓'], ['reports', 'reports', '▥']],
   inspector: [['bookings', 'bookings', '✓'], ['reports', 'reports', '▥']],
   admin: [['applications', 'applications', '▣'], ['users', 'users', '☰'], ['network', 'network', '⇄'], ['bookings', 'bookings', '✓'], ['reports', 'reports', '▥'], ['payments', 'payments', '€'], ['lots', 'lots', '▤'], ['market-prices', 'marketPrices', '◫'], ['catalogue', 'catalogue', '⚖'], ['audit', 'audit', '≡'], ['privacy', 'privacy', '⊘']]
 };
@@ -50,3 +50,4 @@ export function PageHead({ title, children }) {
   const { t } = usePrefs();
   return <div className="headrow"><div><div className="eyebrow">{t(useMember().role)}</div><h1>{t(title)}</h1></div><div className="row">{children}</div></div>;
 }
+

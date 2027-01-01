@@ -80,7 +80,7 @@ export function SellerLots() {
       <PageHead title="sellerLots"><ExportLinks name="lots" /><Link className="button primary" to="/app/lots/new">{t('create')}</Link></PageHead>
       <LotFilters list={list} statuses />
       <ListView list={list}>{items => <div className="listing-grid">{items.map(lot => (
-        <LotCard lot={lot} key={lot.id}><Link className="button" to={`/app/lots/${lot.id}`}>{t(lot.status === 'withdrawn' ? 'view' : 'edit')}</Link></LotCard>
+        <LotCard lot={lot} key={lot.id}>{lot.status === 'published' && <Publication lot={lot} />}<Link className="button" to={`/app/lots/${lot.id}`}>{t(lot.status === 'withdrawn' ? 'view' : 'edit')}</Link></LotCard>
       ))}</div>}</ListView>
     </>
   );
@@ -218,4 +218,21 @@ function History({ lot }) {
       </table></div>}
     </div>
   );
+}
+
+
+function Publication({ lot }) {
+  const { t } = usePrefs();
+  const { call } = useAuth();
+  const action = useAction();
+  const [notice,setNotice] = useState('');
+  function publish() {
+    if (!window.confirm(t('publicConfirm'))) return;
+    action.run(async () => {setNotice(''); await call(`/my/lots/${lot.id}/public`, {method:'POST'}); setNotice('publicConfirmed');});
+  }
+  function revoke() {
+    action.run(async () => {setNotice(''); await call(`/my/lots/${lot.id}/public`, {method:'DELETE'}); setNotice('publicRevoked');});
+  }
+  return <div><Button disabled={action.busy} onClick={publish}>{t('publishPublic')}</Button> <Button disabled={action.busy} onClick={revoke}>{t('revokePublic')}</Button>
+    {action.error && <p role="alert">{t(action.error)}</p>}{notice && <p role="status">{t(notice)}</p>}</div>;
 }
