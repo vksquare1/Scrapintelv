@@ -6,6 +6,7 @@ import { ForgotPassword, Login, Outbox, Register, ResetPassword, VerifyEmail } f
 import { UnreadProvider } from './lib/unread.jsx';
 import { Marketplace, PublicLotDetail, PublicRequirements } from './pages/Discovery.jsx';
 import Demo from './pages/Demo.jsx';
+import TradeImport from './workspace/TradeImport.jsx';
 import Requirements from './workspace/Requirements.jsx';
 import Website, { SITE_TABS } from './pages/Website.jsx';
 import { BookingDetail, Bookings, BookInspection } from './workspace/Bookings.jsx';
@@ -63,6 +64,7 @@ export default function App() {
           <Route path="network" element={<RoleOnly admin={<Network />} />} />
           <Route path="users" element={<RoleOnly admin={<Users />} />} />
           <Route path="intel" element={<RoleOnly buyer={<Intel />} />} />
+          <Route path="trade-import" element={<RoleOnly admin={<TradeImport />} />} />
           <Route path="market-prices" element={<RoleOnly admin={<MarketPrices />} />} />
           <Route path="catalogue" element={<RoleOnly admin={<Catalogue />} />} />
           <Route path="audit" element={<RoleOnly admin={<Audit />} />} />

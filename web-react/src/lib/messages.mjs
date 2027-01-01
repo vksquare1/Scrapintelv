@@ -1,5 +1,18 @@
 // Every text in the interface: key, English, German, Hindi. API error keys and notification kinds are looked up here too.
 const rows = [
+  ["reportedTradeDisclaimer", "Official reported exports, not ScrapIntel sales. Missing values are not zero.", "Amtlich gemeldete Exporte, keine ScrapIntel-Verkäufe. Fehlende Werte sind nicht null.", "आधिकारिक रिपोर्टेड निर्यात, ScrapIntel बिक्री नहीं। अनुपलब्ध मान शून्य नहीं हैं।"],
+  ["manualSource", "Administrator CSV import; automatic sync not connected", "CSV-Import durch Administrator; automatische Synchronisierung nicht verbunden", "प्रशासक CSV आयात; स्वचालित सिंक कनेक्ट नहीं है"],
+  ["historyMonths", "History (months)", "Verlauf (Monate)", "इतिहास (महीने)"],
+  ["lastImport", "Last import", "Letzter Import", "अंतिम आयात"],
+  ["period", "Period", "Zeitraum", "अवधि"],
+  ["estimatedWeight", "Estimated weight", "Geschätztes Gewicht", "अनुमानित वजन"],
+  ["volume", "Volume", "Volumen", "मात्रा"],
+  ["missingData", "Missing", "Fehlend", "अनुपलब्ध"],
+  ["tradeImport", "Import reported trade CSV", "Handelsdaten-CSV importieren", "रिपोर्टेड व्यापार CSV आयात करें"],
+  ["tradeCsvInstructions", "Use normalized official monthly Germany export data to India, HS 7404/7602/7902, net weight in kg. Month must be YYYY-MM-01; estimated must be true or false. No totals, mirror imports or parent categories.", "Normalisierte amtliche monatliche deutsche Exportdaten nach Indien, HS 7404/7602/7902, Nettogewicht in kg. Monat YYYY-MM-01; estimated true oder false. Keine Summen, Spiegelimporte oder Oberkategorien.", "आधिकारिक मासिक जर्मनी से भारत निर्यात डेटा, HS 7404/7602/7902, शुद्ध वजन किलोग्राम में। महीना YYYY-MM-01; estimated true या false। कुल, मिरर आयात या मूल श्रेणियाँ नहीं।"],
+  ["tradeConfirmSource", "I confirm the official source, permitted use, corridor and units.", "Ich bestätige amtliche Quelle, zulässige Nutzung, Handelskorridor und Einheiten.", "मैं आधिकारिक स्रोत, अनुमत उपयोग, व्यापार दिशा और इकाइयों की पुष्टि करता हूँ।"],
+  ["tradeCsvInvalid", "CSV format or input is invalid.", "CSV-Format oder Eingabe ungültig.", "CSV प्रारूप या इनपुट अमान्य है।"],
+  ["tradeImportResult", "Inserted / revised / unchanged", "Neu / aktualisiert / unverändert", "नए / संशोधित / अपरिवर्तित"],
   ["marketplace", "Marketplace", "Marktplatz", "बाज़ार"],
   ["buyerRequirements", "Buyer requirements", "Käuferbedarf", "खरीदार की आवश्यकताएँ"],
   ["browseMarketplace", "Browse marketplace", "Marktplatz durchsuchen", "बाज़ार देखें"],

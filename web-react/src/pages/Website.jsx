@@ -3,6 +3,7 @@ import { Button } from '../components/ui.jsx';
 import { useAuth } from '../lib/auth.jsx';
 import { usePrefs } from '../lib/prefs.jsx';
 
+import { TradeData, TradeSummary } from './TradeData.jsx';
 import { LatestDiscovery } from './Discovery.jsx';
 
 export const SITE_TABS = ['home', 'how', 'guide', 'quality', 'intel', 'pricing', 'trade', 'videos', 'legal'];
@@ -25,7 +26,7 @@ function Home() {
         <div className="pillrow">{['sellerDiscovery', 'optionalIntel', 'beforeDispatch'].map(k => <span className="pill" key={k}>✓ {t(k)}</span>)}</div>
         <div className="hero-actions"><Link className="button primary" to="/marketplace">{t('browseMarketplace')}</Link><Link className="button" to="/login">{t('signIn')}</Link><Button primary onClick={() => navigate('/register?role=buyer')}>{t('buyerRegister')}</Button><Button onClick={() => navigate('/register?role=seller')}>{t('sellerRegister')}</Button></div>
       </div><div className="heroimg"><img src={asset('asset-00.jpg')} alt={corridor} /></div></div></section>
-      <section className="section"><div className="wrap"><form className="row" onSubmit={e => {e.preventDefault(); navigate('/marketplace?q=' + encodeURIComponent(new FormData(e.currentTarget).get('q')));}}><label>{t('search')} <input type="search" name="q" maxLength={100} placeholder={t('marketSearch')} /></label><Button primary type="submit">{t('search')}</Button></form><p><Link to="/trade">{t('tradeUnavailable')}</Link></p></div></section>
+      <section className="section"><div className="wrap"><form className="row" onSubmit={e => {e.preventDefault(); navigate('/marketplace?q=' + encodeURIComponent(new FormData(e.currentTarget).get('q')));}}><label>{t('search')} <input type="search" name="q" maxLength={100} placeholder={t('marketSearch')} /></label><Button primary type="submit">{t('search')}</Button></form><TradeSummary /></div></section>
       <LatestDiscovery />
       <div className="trustbar"><div className="wrap trustgrid">
         {[['⇄', 'connectShort', t('registeredParties')], ['✓', 'inspectShort', `${money(fees?.inspection_fee_cents)} / ${t('visit')}`], ['▥', 'informShort', t('intel')], ['↔', 'negotiate', t('directOutside')], ['◇', 'transparent', t('noScrapPayment')]].map(([icon, label, detail]) =>
@@ -143,7 +144,7 @@ function Pricing() {
 
 function Trade() {
   const { t } = usePrefs();
-  return <Section><Panel title={t('reportedExports')}><p>{t('tradeUnavailable')}</p><p><a href="https://comtrade.un.org/en/" target="_blank" rel="noreferrer">UN Comtrade</a></p></Panel><Panel title={t('trust')}><p>{t('tradeText')}</p></Panel><Panel title={t('policySources')}><p>{t('policyNote')}</p><p>{t('regulatory')}</p></Panel><Boundary /></Section>;
+  return <Section><TradeData /><Panel title={t('trust')}><p>{t('tradeText')}</p></Panel><Panel title={t('policySources')}><p>{t('policyNote')}</p><p>{t('regulatory')}</p></Panel><Boundary /></Section>;
 }
 
 function Videos() {

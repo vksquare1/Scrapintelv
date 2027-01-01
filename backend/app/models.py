@@ -510,3 +510,20 @@ class Requirement(Base):
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now)
     version: Mapped[int] = mapped_column(default=1)
     public: Mapped[bool] = mapped_column(default=False)
+
+
+class TradeObservation(Base):
+    """Reported exports, not marketplace transactions. One record per HS/month."""
+
+    __tablename__ = "trade_observations"
+    __table_args__ = (
+        CheckConstraint("net_weight_kg >= 0", name="weight"),
+        CheckConstraint("hs IN ('7404', '7602', '7902')", name="hs"),
+    )
+
+    hs: Mapped[str] = mapped_column(String(4), primary_key=True)
+    period: Mapped[date] = mapped_column(primary_key=True)
+    net_weight_kg: Mapped[int]
+    estimated: Mapped[bool] = mapped_column(default=False)
+    imported_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now)
+    imported_by: Mapped[str] = mapped_column(ForeignKey("users.id"))

@@ -9,7 +9,7 @@ const MODULES = {
   buyer: [['requirements', 'buyerRequirements', '≡'], ['lots', 'buyerLots', '▤'], ['saved', 'saved', '☆'], ['contacts', 'contacts', '↔'], ['bookings', 'bookings', '✓'], ['reports', 'reports', '▥'], ['intel', 'intel', '◫'], ['payments', 'payments', '€']],
   seller: [['requirements', 'buyerRequirements', '≡'], ['lots', 'sellerLots', '▤'], ['contacts', 'contacts', '↔'], ['bookings', 'bookings', '✓'], ['reports', 'reports', '▥']],
   inspector: [['bookings', 'bookings', '✓'], ['reports', 'reports', '▥']],
-  admin: [['applications', 'applications', '▣'], ['users', 'users', '☰'], ['network', 'network', '⇄'], ['bookings', 'bookings', '✓'], ['reports', 'reports', '▥'], ['payments', 'payments', '€'], ['lots', 'lots', '▤'], ['market-prices', 'marketPrices', '◫'], ['catalogue', 'catalogue', '⚖'], ['audit', 'audit', '≡'], ['privacy', 'privacy', '⊘']]
+  admin: [['applications', 'applications', '▣'], ['users', 'users', '☰'], ['network', 'network', '⇄'], ['bookings', 'bookings', '✓'], ['reports', 'reports', '▥'], ['payments', 'payments', '€'], ['lots', 'lots', '▤'], ['market-prices', 'marketPrices', '◫'], ['trade-import', 'tradeImport', '⇄'], ['catalogue', 'catalogue', '⚖'], ['audit', 'audit', '≡'], ['privacy', 'privacy', '⊘']]
 };
 const navFor = user => [['', 'overview', '⌂'], ...(user.approval === 'approved' ? MODULES[user.role] : []), ['notices', 'notices', '✉'], ['profile', 'profile', '♙'], ['settings', 'settings', '⚙']];
 
