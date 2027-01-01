@@ -2,7 +2,7 @@ from alembic import context
 
 from app import models  # noqa: F401  (registers the tables)
 from app.config import get_settings
-from app.db import Base, SANDBOX_LOCK, UTCDateTime, make_engine
+from app.db import SANDBOX_LOCK, Base, UTCDateTime, make_engine
 
 
 def render_item(kind, item, _autogen_context):
@@ -16,14 +16,18 @@ try:
     with engine.connect() as connection:
         if engine.dialect.name == "postgresql":
             # Use native ALTER TABLE; serialize schema changes with application writers.
-            context.configure(connection=connection, target_metadata=Base.metadata,
-                              render_as_batch=False, render_item=render_item)
+            context.configure(
+                connection=connection,
+                target_metadata=Base.metadata,
+                render_as_batch=False,
+                render_item=render_item,
+            )
             with context.begin_transaction():
                 connection.exec_driver_sql(f"SELECT pg_advisory_xact_lock({SANDBOX_LOCK})")
                 context.run_migrations()
         else:
-            # Changing a constraint copies the table and drops the old one, which SQLite would refuse or answer by
-            # breaking links, while other tables point to it. Only possible before the transaction starts.
+            # Changing a constraint copies and drops the old table, which SQLite would refuse or
+            # break links to. Only possible before the transaction starts.
             connection.connection.driver_connection.execute("PRAGMA foreign_keys=OFF")
             # Batch mode: SQLite can't alter most column properties in place.
             context.configure(
@@ -39,4 +43,3 @@ try:
                     raise RuntimeError(f"The migration would break links between records: {broken[:5]}")
 finally:
     engine.dispose()
-

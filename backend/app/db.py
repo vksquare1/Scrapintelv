@@ -10,8 +10,8 @@ from datetime import UTC, datetime
 
 from fastapi import Request
 from sqlalchemy import DateTime, MetaData, TypeDecorator, create_engine, event
-from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from sqlalchemy.engine import make_url
+from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 
 def now() -> datetime:
@@ -47,13 +47,19 @@ class Base(DeclarativeBase):
 # Scope: this dedicated database only, not a production concurrency strategy.
 SANDBOX_LOCK = 518170240
 
+
 def make_engine(url: str):
     parsed = make_url(url)
     if parsed.get_backend_name() == "postgresql":
         engine = create_engine(
-            url, pool_pre_ping=True, pool_size=4, max_overflow=1, hide_parameters=True,
+            url,
+            pool_pre_ping=True,
+            pool_size=4,
+            max_overflow=1,
+            hide_parameters=True,
             connect_args={"connect_timeout": 10, "sslmode": parsed.query.get("sslmode", "require")},
         )
+
         @event.listens_for(engine, "connect")
         def select_private_schema(connection, _record):
             # Persist the search path for the session-pooler/direct connection.
@@ -72,6 +78,7 @@ def make_engine(url: str):
         def lock_writer(connection):
             if connection.get_execution_options().get("immediate", False):
                 connection.exec_driver_sql(f"SELECT pg_advisory_xact_lock({SANDBOX_LOCK})")
+
         return engine
     if parsed.get_backend_name() != "sqlite":
         raise ValueError("Unsupported database adapter")
@@ -107,4 +114,3 @@ def get_db(request: Request) -> Iterator[Session]:
     factory = database.reader if request.method in ("GET", "HEAD") else database.writer
     with factory() as session:
         yield session
-

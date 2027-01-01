@@ -197,7 +197,7 @@ def restore_backup(settings: Settings, file: Path) -> None:
 
 def run(args: argparse.Namespace, settings: Settings) -> None:
     if settings.database_dsn and args.command in ("backup", "restore"):
-        sys.exit("SQLite backup/restore is unavailable for the Supabase sandbox. Use approved PostgreSQL backup tooling.")
+        sys.exit("SQLite backup/restore is disabled for Supabase. Use approved PostgreSQL backup tooling.")
     if args.command == "backup":
         return make_backup(settings, args.to)
     if args.command == "restore":
@@ -222,4 +222,3 @@ def run(args: argparse.Namespace, settings: Settings) -> None:
 
 if __name__ == "__main__":
     main()
-

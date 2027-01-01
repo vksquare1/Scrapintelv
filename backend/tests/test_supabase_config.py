@@ -1,10 +1,16 @@
 """Non-network checks: never connect tests to the shared sandbox."""
+
 import pytest
 from pydantic import ValidationError
+
 from app.config import Settings
 from app.db import Database
 
-DSN = "postgresql+psycopg://postgres.wrlmhohsuvvdnrmjxtqg:fake-test-password@aws-0-eu-central-1.pooler.supabase.com:5432/postgres?sslmode=require"
+DSN = (
+    "postgresql+psycopg://postgres.wrlmhohsuvvdnrmjxtqg:fake-test-password"
+    "@aws-0-eu-central-1.pooler.supabase.com:5432/postgres?sslmode=require"
+)
+
 
 def test_explicit_sandbox_connection_settings():
     local = Settings(_env_file=None)
@@ -20,12 +26,19 @@ def test_explicit_sandbox_connection_settings():
     finally:
         db.engine.dispose()
 
-@pytest.mark.parametrize("changes", [
-    {"env": "demo"}, {"env": "production"}, {"env": "test"}, {"host": "0.0.0.0"},
-    {"database_dsn": DSN.replace("5432", "6543")},
-    {"database_dsn": DSN.replace("wrlmhohsuvvdnrmjxtqg", "unrelated")},
-    {"database_dsn": DSN.replace("sslmode=require", "sslmode=disable")},
-])
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"env": "demo"},
+        {"env": "production"},
+        {"env": "test"},
+        {"host": "0.0.0.0"},
+        {"database_dsn": DSN.replace("5432", "6543")},
+        {"database_dsn": DSN.replace("wrlmhohsuvvdnrmjxtqg", "unrelated")},
+        {"database_dsn": DSN.replace("sslmode=require", "sslmode=disable")},
+    ],
+)
 def test_unsafe_cloud_configuration_refused(changes):
     with pytest.raises(ValidationError) as error:
         Settings(_env_file=None, **({"database_dsn": DSN} | changes))

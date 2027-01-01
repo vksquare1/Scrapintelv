@@ -179,4 +179,3 @@ def _swap(settings: Settings, work: Path) -> Path | None:
             aside.rmdir()
         raise BackupError(f"Nothing was changed, because a file is in use: {exc}") from exc
     return aside
-

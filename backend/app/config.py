@@ -4,15 +4,17 @@ from pathlib import Path
 from typing import Literal
 
 from pydantic import SecretStr, model_validator
-from sqlalchemy.engine import make_url
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import make_url
 
 BACKEND = Path(__file__).resolve().parent.parent
 ROOT = BACKEND.parent
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="SCRAPINTEL_", env_file=BACKEND / ".env", extra="ignore", hide_input_in_errors=True)
+    model_config = SettingsConfigDict(
+        env_prefix="SCRAPINTEL_", env_file=BACKEND / ".env", extra="ignore", hide_input_in_errors=True
+    )
 
     env: Literal["development", "test", "demo", "production"] = "development"
     host: str = "127.0.0.1"
@@ -56,15 +58,25 @@ class Settings(BaseSettings):
                 url = make_url(self.database_dsn.get_secret_value())
                 ref = "wrlmhohsuvvdnrmjxtqg"
                 direct = url.host == f"db.{ref}.supabase.co" and url.username == "postgres"
-                pooler = bool(url.host and url.host.endswith(".pooler.supabase.com")
-                              and url.username == f"postgres.{ref}")
-                if not (url.drivername == "postgresql+psycopg" and (direct or pooler)
-                        and url.port == 5432 and url.database == "postgres" and url.password
-                        and set(url.query) <= {"sslmode", "sslrootcert"}
-                        and url.query.get("sslmode") in (None, "require", "verify-ca", "verify-full")):
+                pooler = bool(
+                    url.host
+                    and url.host.endswith(".pooler.supabase.com")
+                    and url.username == f"postgres.{ref}"
+                )
+                if not (
+                    url.drivername == "postgresql+psycopg"
+                    and (direct or pooler)
+                    and url.port == 5432
+                    and url.database == "postgres"
+                    and url.password
+                    and set(url.query) <= {"sslmode", "sslrootcert"}
+                    and url.query.get("sslmode") in (None, "require", "verify-ca", "verify-full")
+                ):
                     raise ValueError()
             except Exception:
-                raise ValueError("Use the dedicated ScrapIntel Supabase direct/session-pooler psycopg URL, port 5432") from None
+                raise ValueError(
+                    "Use the dedicated ScrapIntel Supabase direct/session-pooler psycopg URL, port 5432"
+                ) from None
             # Keep upload directories and the local process lock independent from SQLite.
             if self.database_path == BACKEND / "data" / "scrapintel.db":
                 self.database_path = BACKEND / "data" / "supabase-sandbox" / "scrapintel.db"
@@ -98,4 +110,3 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
-
