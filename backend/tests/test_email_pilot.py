@@ -6,12 +6,12 @@ from datetime import timedelta
 from unittest.mock import MagicMock
 
 import pytest
-from app.db import Database, now
 from conftest import PASSWORD, Portal
 from pydantic import ValidationError
 
 from app import cli, mail_delivery, security
 from app.config import Settings
+from app.db import Database, now
 from app.main import create_app
 from app.models import OutboxEmail
 
