@@ -93,9 +93,9 @@ def copy_of_data(db: Session, settings: Settings, user: User) -> bytes:
     with zipfile.ZipFile(result, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr("data.json", json.dumps(data, default=_text, ensure_ascii=False, indent=2))
         for photo in data["photos"]:
-            path = photos.path_of(settings, photo["id"])
-            if path.is_file():
-                archive.write(path, f"photos/{photo['id']}.jpg", zipfile.ZIP_STORED)
+            content = photos.read(db, settings, photo["id"])
+            if content is not None:
+                archive.writestr(f"photos/{photo['id']}.jpg", content, compress_type=zipfile.ZIP_STORED)
     return result.getvalue()
 
 

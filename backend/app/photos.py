@@ -9,17 +9,18 @@ from datetime import timedelta
 from io import BytesIO
 
 from PIL import Image, ImageOps
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .config import Settings
 from .db import now
 from .errors import AppError
-from .models import Photo, new_id
+from .models import Photo, PhotoBlob, new_id
 
 MAX_BYTES = 5_000_000
 MAX_PIXELS = 40_000_000
 MAX_SIDE = 1600
+SANDBOX_BLOB_QUOTA = 32_000_000  # protect limited free-tier sandbox storage
 # A large photo needs about 200 MB while it is decoded, so only a few at a time.
 DECODING = threading.BoundedSemaphore(2)
 
@@ -52,6 +53,14 @@ def path_of(settings: Settings, photo_id: str):
     return settings.upload_path / f"{photo_id}.jpg"
 
 
+def read(db: Session, settings: Settings, photo_id: str) -> bytes | None:
+    if settings.database_dsn:
+        blob = db.get(PhotoBlob, photo_id)
+        return blob.content if blob else None
+    path = path_of(settings, photo_id)
+    return path.read_bytes() if path.is_file() else None
+
+
 def store(db: Session, settings: Settings, owner_id: str, content: bytes) -> Photo:
     yesterday = now() - timedelta(days=1)
     unused = db.scalars(
@@ -63,6 +72,15 @@ def store(db: Session, settings: Settings, owner_id: str, content: bytes) -> Pho
         db.delete(old)
     photo = Photo(id=new_id(), owner_id=owner_id)
     db.add(photo)
+    if settings.database_dsn:
+        db.flush()
+        used = db.scalar(select(func.coalesce(func.sum(func.length(PhotoBlob.content)), 0)))
+        if not content or len(content) > MAX_BYTES or used + len(content) > SANDBOX_BLOB_QUOTA:
+            db.rollback()
+            raise AppError(422, "photoTooLarge")
+        db.add(PhotoBlob(photo_id=photo.id, content=content))
+        db.commit()
+        return photo
     settings.upload_path.mkdir(parents=True, exist_ok=True)
     path = path_of(settings, photo.id)
     path.write_bytes(content)

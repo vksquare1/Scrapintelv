@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from uuid import uuid4
 
-from sqlalchemy import JSON, CheckConstraint, Float, ForeignKey, Index, String, Text, text
+from sqlalchemy import JSON, CheckConstraint, Float, ForeignKey, Index, LargeBinary, String, Text, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base, UTCDateTime, now
@@ -149,6 +149,16 @@ class Photo(Base):
     # Set once a lot uses it. Uploads that are never used get cleaned up.
     attached: Mapped[bool] = mapped_column(default=False)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now)
+
+
+class PhotoBlob(Base):
+    """Bounded JPEG bytes in managed PostgreSQL; private and linked to photo authorization."""
+
+    __tablename__ = "photo_blobs"
+    __table_args__ = (CheckConstraint("length(content) BETWEEN 1 AND 5000000", name="content_size"),)
+
+    photo_id: Mapped[str] = mapped_column(ForeignKey("photos.id", ondelete="CASCADE"), primary_key=True)
+    content: Mapped[bytes] = mapped_column(LargeBinary)
 
 
 class Metal(Base):
