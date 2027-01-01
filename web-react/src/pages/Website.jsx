@@ -17,9 +17,9 @@ const DEMO_METALS = [{code:'Copper',hs:'7404'},{code:'Aluminium',hs:'7602'},{cod
 const LONG = { Zinc: ['asset-04.jpg', 'zincText'], Aluminium: ['asset-05.jpg', 'alText'], Copper: ['asset-06.jpg', 'copperText'] };
 
 function Home() {
-  const { t, corridor, fees, metals, money } = usePrefs();
-  const visibleMetals = metals.length ? metals.filter(m=>m.code in SHORT) : DEMO_METALS;
-  const metal = code => t('annualMetal'+code);
+  const { t, corridor, fees, metals, money, metal: catalogueMetal } = usePrefs();
+  const visibleMetals = fees ? metals : DEMO_METALS;
+  const metal = code => code in SHORT ? t('annualMetal'+code) : catalogueMetal(code);
   const navigate = useNavigate();
   return (
     <>
@@ -70,9 +70,9 @@ function NoGuarantee() {
 }
 
 function MetalCards({ level: Title = 'h2' }) {
-  const { t, metals } = usePrefs();
-  const visibleMetals = metals.length ? metals.filter(m=>m.code in LONG) : DEMO_METALS;
-  const metal = code => t('annualMetal'+code);
+  const { t, fees, metals, metal: catalogueMetal } = usePrefs();
+  const visibleMetals = fees ? metals : DEMO_METALS;
+  const metal = code => code in LONG ? t('annualMetal'+code) : catalogueMetal(code);
   return <div className="grid3 metal-guide">{visibleMetals.map(({ code, hs }) => {
     const [photo, text] = LONG[code] ?? [];
     return <article className="card metal-card" key={code}>{photo && <img src={asset(photo)} alt={metal(code)} />}<div className="cardbody"><span className="chip">HS {hs}</span><Title className="card-title">{metal(code)}</Title>{text && <p>{t(text)}</p>}</div></article>;
