@@ -5,12 +5,13 @@ import re
 from unittest.mock import MagicMock
 
 import pytest
-from app import cli, mail_delivery, security
-from app.db import Database
-from app.main import create_app
 from conftest import PASSWORD, Portal
 from test_email_pilot import INVITES, SITE, browser
 from test_resend_adapter import config
+
+from app import cli, mail_delivery, security
+from app.db import Database
+from app.main import create_app
 
 
 @pytest.mark.parametrize("role", ["buyer", "seller", "inspector"])
