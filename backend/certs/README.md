@@ -1,0 +1,3 @@
+Public trust anchor downloaded directly from the pilot Supabase project's Database Settings > SSL configuration, 2027-01-02. Provider download: https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt
+
+SHA-256 certificate fingerprint: 80:70:25:AD:50:D4:ED:21:9D:2C:9C:7D:29:9C:00:4F:82:4E:B0:0C:F7:F6:5A:FE:F6:07:D0:7B:72:E6:CA:FA. Valid through 2031-04-26. Verify and rotate from the provider when required. Configure PostgreSQL session-pooler DSN with sslmode=verify-full and sslrootcert pointing to this file. This is a public CA certificate, not a credential. Never commit passwords or provider API keys. The existing public demo configuration is unchanged.
