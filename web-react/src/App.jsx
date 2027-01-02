@@ -1,10 +1,10 @@
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import { EntryShell, PageChange, SiteShell } from './components/Shells.jsx';
 import { AuthProvider } from './lib/auth.jsx';
 import { PrefsProvider, usePrefs } from './lib/prefs.jsx';
 import { ForgotPassword, Login, Outbox, Register, ResetPassword, VerifyEmail } from './pages/Account.jsx';
 import { UnreadProvider } from './lib/unread.jsx';
-import { Marketplace, PublicLotDetail, PublicRequirements } from './pages/Discovery.jsx';
+import { Marketplace, PublicLotDetail } from './pages/Discovery.jsx';
 import Demo from './pages/Demo.jsx';
 import TradeImport from './workspace/TradeImport.jsx';
 import Requirements from './workspace/Requirements.jsx';
@@ -35,7 +35,7 @@ export default function App() {
           {SITE_TABS.map(tab => <Route key={tab} path={tab === 'home' ? '/' : `/${tab}`} element={<Website tab={tab} />} />)}
           <Route path="/marketplace" element={<Marketplace />} />
           <Route path="/marketplace/:id" element={<PublicLotDetail />} />
-          <Route path="/requirements" element={<PublicRequirements />} />
+          <Route path="/requirements" element={<Navigate to="/marketplace" replace />} />
           <Route path="*" element={<NotFound />} />
         </Route>
         <Route element={<EntryShell />}>

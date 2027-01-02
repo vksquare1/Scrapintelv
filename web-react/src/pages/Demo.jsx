@@ -13,8 +13,8 @@ const STEPS = [
   ['admin', 'demoAssign', 'network'], ['inspector', 'demoReport', 'reports'], ['admin', 'demoRelease', 'reports']
 ];
 const NAV = {
-  buyer: [['lots','buyerLots','▤'], ['requirements','buyerRequirements','≡'], ['saved','saved','☆'], ['contacts','contacts','↔'], ['bookings','bookings','✓'], ['reports','reports','▥'], ['intel','intel','◫'], ['payments','payments','€']],
-  seller: [['lots','sellerLots','▤'], ['requirements','buyerRequirements','≡'], ['contacts','contacts','↔'], ['bookings','bookings','✓'], ['reports','reports','▥']],
+  buyer: [['lots','buyerLots','▤'], ['saved','saved','☆'], ['contacts','contacts','↔'], ['bookings','bookings','✓'], ['reports','reports','▥'], ['intel','intel','◫'], ['payments','payments','€']],
+  seller: [['lots','sellerLots','▤'], ['contacts','contacts','↔'], ['bookings','bookings','✓'], ['reports','reports','▥']],
   inspector: [['bookings','bookings','✓'], ['reports','reports','▥']],
   admin: [['applications','applications','▣'], ['network','network','⇄'], ['bookings','bookings','✓'], ['reports','reports','▥'], ['payments','payments','€'], ['lots','lots','▤'], ['audit','audit','≡']]
 };

@@ -13,7 +13,7 @@ export function PageChange() {
 }
 
 const sitePath = tab => (tab === 'home' ? '/' : `/${tab}`);
-const SITE_NAVIGATION = ['home', 'features', 'how', 'marketplace', 'requirements', 'quality', 'intel', 'guide', 'trade', 'pricing', 'videos', 'legal', 'demo'];
+const SITE_NAVIGATION = ['home', 'features', 'how', 'marketplace', 'quality', 'intel', 'guide', 'trade', 'pricing', 'videos', 'legal', 'demo'];
 const navLabel = tab => ({ requirements: 'buyerRequirements', demo: 'enterDemo' })[tab] || tab;
 const Simulated = () => <span className="demo-indicator"><i />{usePrefs().t('localBuild')}</span>;
 const Preferences = () => <><PrefSelect name="lang" /><PrefSelect name="currency" /><PrefSelect name="theme" /></>;
