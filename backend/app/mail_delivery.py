@@ -1,10 +1,12 @@
-"""Opt-in pilot-only SMTP delivery from the existing transactional queue.
+"""Opt-in pilot-only SMTP or Resend HTTPS delivery from the transactional queue.
 
 No background delivery starts in demo, local outbox, tests or blocked production.
 Claim a row in a short database transaction, release before network work, then update
-the durable result. Retries reuse a Message-ID; SMTP itself is at-least-once, not exactly-once.
+the durable result. Resend retries reuse an idempotency key; SMTP is at-least-once.
+The stored delivered state means transport accepted the send, not inbox receipt.
 """
 
+import json
 import logging
 import re
 import smtplib
@@ -13,6 +15,8 @@ from dataclasses import dataclass
 from datetime import timedelta
 from email.message import EmailMessage
 from threading import Event
+from urllib.error import HTTPError
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from sqlalchemy import and_, or_, select
 
@@ -37,12 +41,14 @@ class Delivery:
 
 
 def _pilot_only(settings: Settings) -> None:
-    if settings.env != "pilot" or settings.mail_mode != "smtp" or not settings.pilot_approved:
-        raise RuntimeError("SMTP delivery is restricted to the approved pilot")
+    if settings.env != "pilot" or settings.mail_mode not in ("smtp", "resend") or not settings.pilot_approved:
+        raise RuntimeError("Mail delivery is restricted to the approved pilot")
 
 
 def smtp_send(settings: Settings, delivery: Delivery) -> None:
     _pilot_only(settings)
+    if settings.mail_mode != "smtp":
+        raise RuntimeError("SMTP is not configured")
     if delivery.recipient.lower() not in settings.pilot_allowed_emails:
         raise RuntimeError("Recipient outside approved pilot")
     message = EmailMessage()
@@ -67,6 +73,59 @@ def smtp_send(settings: Settings, delivery: Delivery) -> None:
             client.starttls(context=context)  # No plaintext fallback.
             client.ehlo()
             transmit(client)
+
+
+class PermanentDeliveryError(RuntimeError):
+    """Provider rejected the request; repeating it will not fix the problem."""
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None  # Never forward authorization to a different host.
+
+
+def resend_send(settings: Settings, delivery: Delivery) -> None:
+    _pilot_only(settings)
+    if settings.mail_mode != "resend" or not settings.resend_api_key:
+        raise RuntimeError("Resend is not configured")
+    if delivery.recipient.lower() not in settings.pilot_allowed_emails:
+        raise PermanentDeliveryError("Recipient outside approved pilot")
+    payload = json.dumps(
+        {
+            "from": settings.resend_from,
+            "to": [delivery.recipient],
+            "subject": delivery.subject,
+            "text": delivery.body,
+        }
+    ).encode()
+    request = Request(
+        "https://api.resend.com/emails",
+        data=payload,
+        method="POST",
+        headers={
+            "Authorization": "Bearer " + settings.resend_api_key.get_secret_value(),
+            "Content-Type": "application/json",
+            "Idempotency-Key": "scrapintel-outbox-" + delivery.id,
+            "User-Agent": "ScrapIntel/16",
+        },
+    )
+    try:
+        with build_opener(NoRedirect()).open(request, timeout=10) as response:
+            result = json.loads(response.read(16384))
+            if not isinstance(result, dict) or not isinstance(result.get("id"), str) or not result["id"]:
+                raise RuntimeError("Provider did not acknowledge send")
+    except HTTPError as exc:
+        # Never persist provider response: it may contain a mailbox or other private data.
+        if 400 <= exc.code < 500 and exc.code != 429:
+            raise PermanentDeliveryError("Provider rejected send") from None
+        raise RuntimeError("Provider unavailable") from None
+
+
+def configured_send(settings: Settings, delivery: Delivery) -> None:
+    if settings.mail_mode == "resend":
+        resend_send(settings, delivery)
+    else:
+        smtp_send(settings, delivery)
 
 
 def _finish(row: OutboxEmail, state: str, reason: str | None = None) -> None:
@@ -104,6 +163,13 @@ def _claim(database: Database, settings: Settings) -> tuple[bool, Delivery | Non
             _finish(row, "suppressed", "unapproved_recipient")
         elif row.delivery_attempts >= MAX_ATTEMPTS:
             _finish(row, "failed", "attempts_exhausted")
+        elif (
+            settings.mail_mode == "resend"
+            and row.delivery_attempts
+            and (timestamp - row.created_at >= timedelta(hours=23))
+        ):
+            # Never retry an uncertain accepted request after the provider's idempotency window.
+            _finish(row, "failed", "resend_retry_window_expired")
         else:
             # A resend revokes an earlier link. Skip invalid/expired links instead of
             # sending an old registration message after its newer replacement.
@@ -124,17 +190,20 @@ def _claim(database: Database, settings: Settings) -> tuple[bool, Delivery | Non
         return True, None
 
 
-def deliver_one(database: Database, settings: Settings, send=smtp_send) -> bool:
+def deliver_one(database: Database, settings: Settings, send=configured_send) -> bool:
     _pilot_only(settings)
     worked, delivery = _claim(database, settings)
     if not delivery:
         return worked
     error = None
+    permanent = False
     try:
         send(settings, delivery)
+    except PermanentDeliveryError:
+        error, permanent = "resend_rejected", True
     except Exception:
         # SMTP exceptions may contain credentials, envelope addresses or message body.
-        error = "smtp_delivery_failed"
+        error = f"{settings.mail_mode}_delivery_failed"
         log.warning("Pilot mail delivery failed; retry policy will apply")
     with database.writer() as db:
         row = db.get(OutboxEmail, delivery.id)
@@ -144,7 +213,7 @@ def deliver_one(database: Database, settings: Settings, send=smtp_send) -> bool:
             return True
         if not error:
             _finish(row, "delivered")
-        elif row.delivery_attempts >= MAX_ATTEMPTS:
+        elif permanent or row.delivery_attempts >= MAX_ATTEMPTS:
             _finish(row, "failed", error)
         else:
             row.delivery_state, row.last_error, row.lease_until = "pending", error, None
