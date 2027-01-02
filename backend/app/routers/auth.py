@@ -1,7 +1,16 @@
 from fastapi import APIRouter, Depends, Request, Response
 
 from .. import accounts
-from ..deps import COOKIE, Config, CurrentUser, Db, Ip, closed_in_demo, limit, optional_user
+from ..deps import (
+    COOKIE,
+    Config,
+    CurrentUser,
+    Db,
+    Ip,
+    closed_in_demo,
+    limit,
+    optional_user,
+)
 from ..errors import AppError
 from ..schemas import (
     ChangePasswordInput,
@@ -75,9 +84,11 @@ def session(request: Request, db: Db, settings: Config) -> SessionOut:
 
 
 @router.post("/logout")
-def logout(request: Request, response: Response, user: CurrentUser, db: Db) -> Ok:
+def logout(request: Request, response: Response, user: CurrentUser, db: Db, settings: Config) -> Ok:
     accounts.sign_out(db, request.cookies[COOKIE])
-    response.delete_cookie(COOKIE, path="/")
+    response.delete_cookie(
+        COOKIE, path="/", httponly=True, samesite="lax", secure=settings.public_url.startswith("https://")
+    )
     return Ok()
 
 
