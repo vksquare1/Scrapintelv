@@ -57,12 +57,9 @@ export function RequirementCard({ item, actions }) {
 export function LatestDiscovery() {
   const { t } = usePrefs();
   const lots = useDiscovery('/public/lots');
-  const requirements = useDiscovery('/public/requirements');
   return <section className="section"><div className="wrap">
     <div className="headrow"><h2>{t('latestLots')}</h2><Link to="/marketplace" className="button">{t('browseMarketplace')}</Link></div>
     <Result state={lots.error === 'notFound' ? {...lots,error:'publicDiscoveryUnavailable'} : lots}>{data => <div className="listing-grid">{data.items.slice(0, 3).map(lot => <LotCard lot={lot} key={lot.id} />)}</div>}</Result>
-    <div className="headrow discovery-next"><h2>{t('buyerRequirements')}</h2><Link className="button" to="/requirements">{t('view')}</Link></div>
-    <Result state={requirements.error === 'notFound' ? {...requirements,error:'publicDiscoveryUnavailable'} : requirements} empty="requirementsEmpty">{data => <div className="listing-grid">{data.items.slice(0, 3).map(item => <RequirementCard key={item.id} item={item} />)}</div>}</Result>
   </div></section>;
 }
 
