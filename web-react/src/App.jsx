@@ -1,3 +1,4 @@
+import Analytics from './Analytics.jsx';
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { EntryShell, PageChange, SiteShell } from './components/Shells.jsx';
 import { AuthProvider } from './lib/auth.jsx';
@@ -30,6 +31,7 @@ export default function App() {
   return (
     <PrefsProvider><AuthProvider><BrowserRouter basename={import.meta.env.DEV ? '/react' : '/'}>
       <PageChange />
+      <Analytics tabs={SITE_TABS} />
       <Routes>
         <Route element={<SiteShell />}>
           {SITE_TABS.map(tab => <Route key={tab} path={tab === 'home' ? '/' : `/${tab}`} element={<Website tab={tab} />} />)}
