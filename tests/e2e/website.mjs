@@ -33,6 +33,17 @@ export default async function website({ fresh, devBase, demoPw, problems, ok }) 
     assert.equal(await guest.locator('header').getByRole('link', { name: label, exact: true }).count(), 1);
     assert.equal(await guest.locator('main').getByRole('link', { name: label, exact: true }).count(), 0);
   }
+  assert.equal(await guest.locator('.site-nav a[href="/requirements"]').count(), 0);
+  assert.equal(await guest.locator('main a[href="/requirements"]').count(), 0);
+  for (const role of ['buyer', 'seller', 'inspector']) {
+    await guest.locator(`main a.button.primary[href="/register?role=${role}"]`).waitFor();
+  }
+  await guest.goto('/intel');
+  await guest.getByRole('heading', { name: 'Optional paid service' }).waitFor();
+  await guest.getByRole('heading', { name: 'Metal reference prices and trends' }).waitFor();
+  await guest.getByRole('heading', { name: 'Compare published asking prices' }).waitFor();
+  assert.equal(await guest.locator('main .metric').count(), 0, 'subscription price belongs on Pricing only');
+  await guest.goto('/');
   await websiteNav.getByRole('link', { name: 'Enter Demo' }).click();
   await guest.waitForURL('**/demo');
   await guest.locator('.demo-warning').getByText('Demo · Sample data only. No real records, payments or emails.').waitFor();
