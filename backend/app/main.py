@@ -120,10 +120,24 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "status": "ok",
             "environment": settings.env,
             "outbox": settings.env == "development",
-            "database": "supabase-sandbox" if settings.database_dsn else "sqlite",
+            "database": (
+                "supabase-pilot"
+                if settings.database_dsn and settings.env == "pilot"
+                else "supabase-sandbox"
+                if settings.database_dsn
+                else "sqlite"
+            ),
             "shared_sandbox": settings.shared_sandbox,
             "registration_open": settings.env in ("development", "test", "pilot"),
+            "registration_policy": (
+                "invitation-only"
+                if settings.env == "pilot"
+                else "local-test"
+                if settings.env in ("development", "test")
+                else "closed"
+            ),
             "mail_mode": settings.mail_mode,
+            "payment_mode": settings.payment_mode,
         }
 
     for module in (
