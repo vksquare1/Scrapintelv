@@ -78,7 +78,10 @@ class Settings(BaseSettings):
             if (
                 self.env != "demo"
                 or not self.database_dsn
-                or self.public_url != "https://scrapintelv.vercel.app"
+                or self.public_url not in {
+                    "https://scrapintelv.vercel.app",
+                    "https://scrapintel-sandbox-api.onrender.com",
+                }
                 or self.demo_password == self.demo_admin_password
                 or min(len(self.demo_password), len(self.demo_admin_password)) < 16
             ):
