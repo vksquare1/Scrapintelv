@@ -29,7 +29,7 @@ class Settings(BaseSettings):
     allowed_hosts: list[str] = ["127.0.0.1", "localhost"]
     # The Vite dev server proxies /api but keeps the browser's own Origin.
     dev_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
-    mail_mode: Literal["outbox", "smtp"] = "outbox"
+    mail_mode: Literal["outbox", "smtp", "resend"] = "outbox"
     # Real email only in an explicitly approved, isolated pilot. No public sign-up flood.
     pilot_approved: bool = False
     pilot_allowed_emails: list[str] = []
@@ -38,6 +38,8 @@ class Settings(BaseSettings):
     smtp_username: str = ""
     smtp_password: SecretStr | None = None
     smtp_from: str = ""
+    resend_api_key: SecretStr | None = None
+    resend_from: str = ""
     # The buyer chooses the outcome of a payment; no money moves.
     payment_mode: Literal["simulated"] = "simulated"
 
@@ -64,7 +66,13 @@ class Settings(BaseSettings):
             )
         if self.env == "pilot":
             return self._safe_pilot()
-        if self.mail_mode != "outbox" or self.pilot_approved or self.pilot_allowed_emails:
+        if (
+            self.mail_mode != "outbox"
+            or self.pilot_approved
+            or self.pilot_allowed_emails
+            or self.resend_api_key
+            or self.resend_from
+        ):
             raise ValueError("Real email and pilot permissions may only be configured in pilot mode")
         if self.shared_sandbox:
             if (
@@ -163,22 +171,34 @@ class Settings(BaseSettings):
                 "Pilot requires a dedicated, existing durable database directory (not fixture data)"
             )
         normalised = list(dict.fromkeys(email.strip().lower() for email in self.pilot_allowed_emails))
+        smtp_ready = (
+            self.mail_mode == "smtp"
+            and self.smtp_host
+            and re.fullmatch(r"[A-Za-z0-9.-]+", self.smtp_host)
+            and self.smtp_username
+            and self.smtp_password
+            and self.smtp_password.get_secret_value()
+            and MAILBOX.fullmatch(self.smtp_from)
+            and not self.resend_api_key
+            and not self.resend_from
+        )
+        resend_ready = (
+            self.mail_mode == "resend"
+            and self.resend_api_key
+            and self.resend_api_key.get_secret_value().startswith("re_")
+            and MAILBOX.fullmatch(self.resend_from)
+            and not any((self.smtp_host, self.smtp_username, self.smtp_password, self.smtp_from))
+        )
         if (
             not self.pilot_approved
             or not normalised
             or len(normalised) > 100
             or any(not MAILBOX.fullmatch(email) for email in normalised)
-            or self.mail_mode != "smtp"
-            or not self.smtp_host
-            or not re.fullmatch(r"[A-Za-z0-9.-]+", self.smtp_host)
-            or not self.smtp_username
-            or not self.smtp_password
-            or not self.smtp_password.get_secret_value()
-            or not MAILBOX.fullmatch(self.smtp_from)
+            or not (smtp_ready or resend_ready)
             or not self.rate_limits
         ):
             raise ValueError(
-                "Pilot requires approval, invited mailboxes, authenticated TLS SMTP and rate limits"
+                "Pilot requires approval, invited mailboxes, TLS SMTP or Resend HTTPS, and rate limits"
             )
         self.pilot_allowed_emails = normalised
         self.dev_origins = []

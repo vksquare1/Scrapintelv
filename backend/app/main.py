@@ -75,7 +75,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         stop, worker = Event(), None
-        if settings.env == "pilot" and settings.mail_mode == "smtp":
+        if settings.env == "pilot" and settings.mail_mode in ("smtp", "resend"):
             worker = Thread(
                 target=mail_delivery.run_worker,
                 args=(app.state.database, settings, stop),

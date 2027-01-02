@@ -63,9 +63,9 @@ function CheckEmail({ email, health, purpose = 'verify' }) {
   });
   return (
     <AuthPage title={t('checkEmail')}>
-      <p>{health?.mail_mode === 'smtp' ? t('realEmailQueued') : t('checkEmailText')} <strong>{email}</strong></p>
+      <p>{['smtp', 'resend'].includes(health?.mail_mode) ? t('realEmailQueued') : t('checkEmailText')} <strong>{email}</strong></p>
       {health?.outbox && <div className="callout"><p>{t('outboxText')}</p><Link to="/outbox">{t('openOutbox')}</Link></div>}
-      {health?.mail_mode === 'smtp' && <p className="muted">{t('queuedEmailHelp')}</p>}
+      {['smtp', 'resend'].includes(health?.mail_mode) && <p className="muted">{t('queuedEmailHelp')}</p>}
       <form className="form-stack" onSubmit={resend.onSubmit}>
         {resent && <div className="callout" role="status">{t('resendSent')}</div>}
         <FormError form={resend} />
