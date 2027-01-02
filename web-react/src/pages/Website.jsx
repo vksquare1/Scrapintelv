@@ -51,7 +51,7 @@ function Home() {
       <Section><div className="headrow"><div><h2>{t('browseMarketplace')}</h2><p>{t('publicIntro')}</p></div><Link className="button" to="/marketplace">{t('view')}</Link></div><form className="row" onSubmit={e => {e.preventDefault(); navigate('/marketplace?q=' + encodeURIComponent(new FormData(e.currentTarget).get('q')));}}><label>{t('search')} <input type="search" name="q" maxLength={100} placeholder={t('marketSearch')} /></label><Button primary type="submit">{t('search')}</Button></form></Section>
       <LatestDiscovery />
       <Section alt><div className="crumb">{t('startHere')}</div><h2>{t('chooseSide')}</h2><div className="grid3">{['buyer', 'seller', 'inspector'].map(role =>
-        <Card title={t(role)} key={role}><p>{t(`${role}Desc`)}</p></Card>)}</div><div className="callout row between"><div><h2>{t('demoWorkspace')}</h2><p>{t('demoSample')}</p></div><Link className="button primary" to="/demo">{t('enterDemo')}</Link></div></Section>
+        <Card title={t(role)} key={role}><p>{t(`${role}Desc`)}</p><Link className="button primary" to={'/register?role=' + role}>{t(role + 'Register')}</Link></Card>)}</div><div className="callout row between"><div><h2>{t('demoWorkspace')}</h2><p>{t('demoSample')}</p></div><Link className="button primary" to="/demo">{t('enterDemo')}</Link></div></Section>
     </>
   );
 }
@@ -90,7 +90,7 @@ function Features() {
   const { t } = usePrefs();
   const pillars = [
     ['featureDiscovery', 'featureDiscoveryText', '/marketplace', 'marketplace'],
-    ['featureMatching', 'featureMatchingText', '/requirements', 'buyerRequirements'],
+    ['connect', 'contactText', '/how', 'how'],
     ['featureInspection', 'featureInspectionText', '/quality', 'quality'],
     ['featureIntel', 'featureIntelText', '/intel', 'intel'],
   ];
@@ -134,16 +134,14 @@ function Quality() {
 }
 
 function Intel() {
-  const { t, fees, money } = usePrefs();
-  return (
-    <Section>
-      <div className="split">
-        <div><h2>{t('intel')}</h2><p>{t('intelText')}</p><div className="warning"><p>{t('marketFixture')}</p></div></div>
-        <Panel title={t('pricing')}><div className="metric">{money(fees?.plan_cents)} <small>/ {t('month')}</small></div><p>{t('illustrative')}</p><Start /></Panel>
-      </div>
-      <MetalCards />
-    </Section>
-  );
+  const { t } = usePrefs();
+  return <Section>
+    <div className="callout"><h2>{t('intelPaid')}</h2><p>{t('intelPaidText')}</p></div>
+    <Panel title={t('intelTools')}><div className="grid">
+      {['Reference','Asking','Trade','Negotiation'].map(key => <Card title={t('intel'+key+'Title')} key={key}><p>{t('intel'+key+'Text')}</p></Card>)}
+    </div></Panel>
+    <Panel title={t('intelLimitsTitle')}><p>{t('intelLimitsText')}</p><div className="warning"><p>{t('marketFixture')}</p></div><div className="row feature-actions"><Link className="button primary" to="/demo">{t('enterDemo')}</Link><Link className="button" to="/trade">{t('trade')}</Link><Link className="button" to="/pricing">{t('pricing')}</Link></div></Panel>
+  </Section>;
 }
 
 function Rates() {
@@ -185,7 +183,7 @@ const PAGES = {
   how: [How, 'workflowTitle', 'contactText'],
   guide: [Guide, 'materialTitle', 'materialIntro'],
   quality: [Quality, 'qualityTitle', 'qualityIntro'],
-  intel: [Intel, 'intelTitle', 'intelText'],
+  intel: [Intel, 'intelTitle', 'intelPageIntro'],
   pricing: [Pricing, 'priceTitle', 'boundary'],
   trade: [Trade, 'tradeTitle', 'tradeText'],
   videos: [Videos, 'videos', 'existingVideos'],
