@@ -69,3 +69,8 @@ def test_shared_hosted_sandbox_opt_in():
     ):
         with pytest.raises(ValidationError):
             Settings(_env_file=None, **(options | changes))
+
+    # The isolated Render service uses its own exact canonical HTTPS origin.
+    hosted = Settings(_env_file=None, **(options | {"public_url": "https://scrapintel-sandbox-api.onrender.com"}))
+    assert hosted.shared_sandbox
+    assert hosted.database_url == dsn
