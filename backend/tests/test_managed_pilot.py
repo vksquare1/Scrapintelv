@@ -1,9 +1,10 @@
 """Guarded managed-pilot configuration; all addresses/credentials below are fictitious."""
 
 import pytest
-from app.config import Settings
 from pydantic import ValidationError
 from test_email_pilot import settings_for
+
+from app.config import Settings
 
 REF = "abcdefghijklmnopqrst"
 
