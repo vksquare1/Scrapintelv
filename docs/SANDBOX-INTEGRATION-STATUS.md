@@ -20,3 +20,11 @@ No live customer onboarding, commodity payment, dispatch, or paid service activa
 7. Run exact GitHub CI, browser four-role workflow, hosted persistence, email, payment, analytics and error monitoring tests. Record results with evidence; do not release public customer onboarding until all applicable gates pass.
 
 Existing demo remains a fixture demonstration, not production-ready or a functioning payments service.
+
+## Provider verification follow-up (same date)
+- GitHub PR #7 merged; all four CI jobs (backend, frontend, browser, dependencies) passed. Local QA: 201 backend and 8 frontend tests passed; the local Python 3.12 copy needed compatibility shims, CI uses exact Python 3.14.
+- Render dedicated free service `scrapintel-sandbox-api` created in Frankfurt. First deploy live at commit 0db23b5856389e198772a788c9816f105fcb1a0f. Browser GET returned `status: ok, environment: demo, database: sqlite, shared_sandbox: false, registration_open: false, mail_mode: outbox`. This was intentionally isolated from the existing public Vercel deployment.
+- Stripe Nexora sandbox: a standalone hosted Checkout for the fictional EUR 500 inspection fee was opened, paid with Stripe's synthetic test card and re-read through the Stripe API: livemode false, complete, paid, EUR 500. No real money moved. This does not update a ScrapIntel booking; webhook integration remains a release gate. Subscription test is pending.
+- PostHog Nexora free plan permits one project. Operator approved reserving the existing Default project (ID 430062) for ScrapIntel sandbox; no other product data should be sent there. SDK telemetry and secure token setup still pending.
+- An additional local, not-yet-merged patch would permit the direct Render sandbox hostname only for the authenticated dedicated fixture database, while forbidding that hostname for the invited pilot. Publishing the patch did not complete; the GitHub main branch still has its original origin restrictions.
+- Restricted runtime CRUD check could not run: Supabase management SQL identity cannot `SET ROLE scrapintel_runtime` (SQLSTATE 42501). The runtime remains NOLOGIN. Actual network authentication and CRUD still require securely provisioned role credentials; no privilege escalation attempted.
