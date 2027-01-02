@@ -23,7 +23,8 @@ class Settings(BaseSettings):
     host: str = "127.0.0.1"
     port: int = 4183
     database_path: Path = BACKEND / "data" / "scrapintel.db"
-    database_dsn: SecretStr | None = None  # optional, dedicated Supabase sandbox only
+    database_dsn: SecretStr | None = None  # dedicated managed database, never a browser key
+    pilot_database_project: str = ""  # separately provisioned invite-only pilot project reference
     shared_sandbox: bool = False  # explicit opt-in for authenticated hosted fixture
     public_url: str = "http://127.0.0.1:4183"
     allowed_hosts: list[str] = ["127.0.0.1", "localhost"]
@@ -69,6 +70,7 @@ class Settings(BaseSettings):
         if (
             self.mail_mode != "outbox"
             or self.pilot_approved
+            or self.pilot_database_project
             or self.pilot_allowed_emails
             or self.resend_api_key
             or self.resend_from
@@ -153,16 +155,23 @@ class Settings(BaseSettings):
                 "::1",
                 "scrapintelv.vercel.app",
                 "scrapintel-nexora-demo.vercel.app",
+                "scrapintel-sandbox-api.onrender.com",
             }
         ):
             raise ValueError("The pilot needs its own canonical HTTPS origin, separate from the public demos")
-        # A distinct, operator-provisioned mounted directory is mandatory.
+        # A distinct durable database is mandatory. A managed pilot project can
+        # survive a free web host's ephemeral filesystem; neither existing test
+        # project nor an owner/admin database credential may be used.
         path = self.database_path.resolve()
-        if (
-            self.database_dsn
-            or self.shared_sandbox
-            or self.demo_password
-            or self.demo_admin_password
+        if self.shared_sandbox or self.demo_password or self.demo_admin_password:
+            raise ValueError("Pilot cannot use fixture settings")
+        if self.database_dsn:
+            self._validate_pilot_database()
+            # Only the process lock uses local disk; records and photos use Postgres.
+            if self.database_path == BACKEND / "data" / "scrapintel.db":
+                self.database_path = BACKEND / "data" / "managed-pilot" / "scrapintel.db"
+        elif (
+            self.pilot_database_project
             or not self.database_path.is_absolute()
             or path.is_relative_to(BACKEND / "data")
             or not path.parent.is_dir()
@@ -206,6 +215,36 @@ class Settings(BaseSettings):
             self.allowed_hosts = [*self.allowed_hosts, own]
         self.allowed_hosts = [*self.allowed_hosts, site.hostname]
         return self
+
+    def _validate_pilot_database(self) -> None:
+        ref = self.pilot_database_project
+        try:
+            url = make_url(self.database_dsn.get_secret_value())
+            valid_ref = re.fullmatch(r"[a-z0-9]{20}", ref) and ref not in {
+                "wrlmhohsuvvdnrmjxtqg",
+                "ezfnfaqkcdojgqngfybg",
+            }
+            direct = url.host == f"db.{ref}.supabase.co" and url.username == "scrapintel_runtime"
+            pooler = (
+                url.host
+                and url.host.endswith(".pooler.supabase.com")
+                and url.username == f"scrapintel_runtime.{ref}"
+            )
+            if not (
+                valid_ref
+                and url.drivername == "postgresql+psycopg"
+                and (direct or pooler)
+                and url.port == 5432
+                and url.database == "postgres"
+                and url.password
+                and set(url.query) <= {"sslmode", "sslrootcert"}
+                and url.query.get("sslmode") == "verify-full"
+            ):
+                raise ValueError()
+        except Exception:
+            raise ValueError(
+                "Pilot needs an approved separate Supabase project, restricted runtime role and verified TLS"
+            ) from None
 
     @property
     def upload_path(self) -> Path:
